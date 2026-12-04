@@ -8,6 +8,12 @@ const PAGES = [
   { name: "Catálogo", path: "/catalogo" },
   { name: "Imóveis", path: "/imoveis" },
   { name: "Contato", path: "/contato" },
+  { name: "Quem somos", path: "/quem-somos" },
+  { name: "Marcas", path: "/marcas" },
+  { name: "Marca VDO Club", path: "/marcas/vdo-club" },
+  { name: "Marca VDO Incorporadora", path: "/marcas/vdo-incorporadora" },
+  { name: "Serviços", path: "/servicos" },
+  { name: "Projetos e obras", path: "/projetos" },
   { name: "Login do Adm", path: "/admin/login" },
 ];
 

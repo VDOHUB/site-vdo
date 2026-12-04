@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
+import { MARCAS } from "@/lib/marcas";
 import { listObras } from "@/lib/obras";
 import { siteUrl } from "@/lib/seo";
 
@@ -8,7 +9,11 @@ const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "mont
   { path: "/catalogo", priority: 0.9, changeFrequency: "weekly" },
   { path: "/andamento", priority: 0.7, changeFrequency: "weekly" },
   { path: "/imoveis", priority: 0.8, changeFrequency: "weekly" },
-  { path: "/sobre", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/quem-somos", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/marcas", priority: 0.8, changeFrequency: "monthly" },
+  ...MARCAS.map((m) => ({ path: `/marcas/${m.slug}`, priority: 0.6, changeFrequency: "monthly" as const })),
+  { path: "/servicos", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/projetos", priority: 0.6, changeFrequency: "monthly" },
   { path: "/contato", priority: 0.7, changeFrequency: "monthly" },
 ];
 

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("menu mobile navega para o Catálogo de Obras", async ({ page }) => {
+test("menu mobile: accordion de Projetos e obras navega para o Catálogo", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   // Num dev server frio o clique pode chegar antes da hidratação; repete até o menu abrir.
@@ -9,9 +9,35 @@ test("menu mobile navega para o Catálogo de Obras", async ({ page }) => {
     if ((await burger.getAttribute("aria-expanded")) !== "true") await burger.click();
     await expect(burger).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
   }).toPass();
-  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Catálogo de Obras" }).click();
+  const nav = page.getByRole("navigation", { name: "Principal" });
+  await nav.getByRole("button", { name: /Projetos e obras/ }).click();
+  await nav.getByRole("link", { name: /Catálogo de Obras/ }).click();
   await expect(page).toHaveURL(/\/catalogo$/);
   await expect(page.getByRole("heading", { name: "Catálogo de Obras", level: 1 })).toBeVisible();
+});
+
+test("menu desktop: Nossas marcas abre a página do VDO Club com o acesso no fim", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Principal" });
+  const btn = nav.getByRole("button", { name: /Nossas marcas/ });
+  await expect(async () => {
+    if ((await btn.getAttribute("aria-expanded")) !== "true") await btn.click();
+    await expect(btn).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
+  }).toPass();
+  await page.keyboard.press("Escape");
+  await expect(btn).toHaveAttribute("aria-expanded", "false");
+  await btn.click();
+  await nav.getByRole("link", { name: /VDO Club/ }).click();
+  await expect(page).toHaveURL(/\/marcas\/vdo-club$/);
+  await expect(page.getByRole("heading", { name: "VDO Club", level: 1 })).toBeVisible();
+  await expect(page.getByText(/integra o ecossistema Viver de Obra, operado por Carlos Alberto Cordeiro de Oliveira e Caio Santos de Oliveira/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /Acessar o VDO Club/ })).toHaveAttribute("href", /vdoclub/);
+});
+
+test("marca inexistente devolve 404", async ({ page }) => {
+  const res = await page.goto("/marcas/nao-existe");
+  expect(res?.status()).toBe(404);
 });
 
 test("prefers-reduced-motion desliga rolagem suave e transições", async ({ page }) => {
@@ -19,6 +45,6 @@ test("prefers-reduced-motion desliga rolagem suave e transições", async ({ pag
   await page.goto("/");
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("auto");
   expect(
-    await page.evaluate(() => getComputedStyle(document.querySelector("a.link")!).transitionDuration),
+    await page.evaluate(() => getComputedStyle(document.querySelector(".main-nav .link")!).transitionDuration),
   ).toBe("0s");
 });

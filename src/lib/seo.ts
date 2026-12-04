@@ -39,3 +39,56 @@ export function localBusinessJsonLd(): Record<string, unknown> {
     ...(sameAs.length ? { sameAs } : {}),
   };
 }
+
+/** Serializa JSON-LD para <script>, escapando "<". */
+export function jsonLdScript(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+function sameAsList(): string[] {
+  return [SITE.social.instagram, SITE.social.google, SITE.social.facebook].filter((u): u is string => Boolean(u));
+}
+
+/** Página "Quem somos": AboutPage cuja entidade principal é a empresa. */
+export function aboutJsonLd(): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    name: "Quem somos",
+    url: `${siteUrl()}/quem-somos`,
+    mainEntity: {
+      "@type": "Organization",
+      name: SITE.legalName,
+      url: siteUrl(),
+      sameAs: sameAsList(),
+    },
+  };
+}
+
+/** Visão geral das marcas: lista ordenada de marcas. */
+export function marcasListJsonLd(marcas: { slug: string; name: string }[]): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Marcas do ecossistema Viver de Obra",
+    itemListElement: marcas.map((m, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: m.name,
+      url: `${siteUrl()}/marcas/${m.slug}`,
+    })),
+  };
+}
+
+/** Página de uma marca: Brand ligada à organização do grupo. */
+export function marcaJsonLd(m: { slug: string; name: string; short: string; logo: { src: string } | null }): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Brand",
+    name: m.name,
+    description: m.short,
+    url: `${siteUrl()}/marcas/${m.slug}`,
+    ...(m.logo ? { logo: `${siteUrl()}${m.logo.src}` } : {}),
+    brand: { "@type": "Organization", name: SITE.legalName, url: siteUrl() },
+  };
+}

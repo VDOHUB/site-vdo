@@ -19,8 +19,7 @@ test("Home carrega com hero em imagem, vídeo institucional, seções e sem erro
   await expect(page.locator("a.wa-fab")).toBeVisible();
   for (const name of [
     "Obras que falam por nós.",
-    "Obras em andamento e imóveis à venda.",
-    "Mais que obra. Um sistema inteiro.",
+    "Nossas marcas.",
     "Dois sócios. Uma equipe de obra inteira.",
     "Vamos fazer obra sem dor de cabeça?",
   ]) {
@@ -28,6 +27,8 @@ test("Home carrega com hero em imagem, vídeo institucional, seções e sem erro
   }
   // Deixa a animação do título começar antes de checar o console.
   await page.waitForTimeout(1500);
+  // Marcas: seis cards ligados às páginas próprias.
+  await expect(page.locator(".marcas-grid a.eco-card")).toHaveCount(6);
   expect(errors).toEqual([]);
 });
 
@@ -63,5 +64,5 @@ test("com reduced motion o vídeo institucional não toca sozinho e mostra o pla
 
 test("WhatsApp flutuante não aparece no /admin/login", async ({ page }) => {
   await page.goto("/admin/login");
-  await expect(page.getByRole("link", { name: "Falar no WhatsApp" })).toHaveCount(0);
+  await expect(page.locator("a.wa-fab")).toHaveCount(0);
 });

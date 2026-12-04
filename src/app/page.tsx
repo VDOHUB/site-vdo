@@ -1,13 +1,13 @@
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import Link from "next/link";
 import { Suspense } from "react";
-import { EcosystemSection } from "@/components/home/EcosystemSection";
 import { FeaturedObras } from "@/components/home/FeaturedObras";
 import { Hero } from "@/components/home/Hero";
-import { LiveObras } from "@/components/home/LiveObras";
 import { VideoSection } from "@/components/home/VideoSection";
 import { ValuesMarquee } from "@/components/home/ValuesMarquee";
+import { MarcaCard } from "@/components/marcas/MarcaCard";
 import { ObraGridSkeleton } from "@/components/obras/ObraGridSkeleton";
+import { MARCAS } from "@/lib/marcas";
 import { sociosFoto } from "@/lib/media";
 import { localBusinessJsonLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
@@ -47,29 +47,22 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="band band-tight" aria-labelledby="agora-title">
+      <section className="band band-alt" aria-labelledby="marcas-title">
         <div className="wrap">
           <div className="shead">
             <div>
-              <p className="eyebrow">Acontecendo agora</p>
-              <h2 id="agora-title">Obras em andamento e imóveis à venda.</h2>
+              <p className="eyebrow">Ecossistema Viver de Obra</p>
+              <h2 id="marcas-title">Nossas marcas.</h2>
             </div>
-            <div className="shead-links">
-              <Link className="btn" href="/andamento">
-                Em andamento
-              </Link>
-              <Link className="btn" href="/imoveis">
-                Imóveis à venda
-              </Link>
-            </div>
+            <p>Seis marcas, um mesmo grupo. Abra a que combina com o que você procura.</p>
           </div>
-          <Suspense fallback={<ObraGridSkeleton />}>
-            <LiveObras />
-          </Suspense>
+          <div className="marcas-grid">
+            {MARCAS.map((m) => (
+              <MarcaCard key={m.slug} marca={m} />
+            ))}
+          </div>
         </div>
       </section>
-
-      <EcosystemSection />
 
       <section className="band" aria-labelledby="sobre-title">
         <div className="wrap split">
@@ -79,16 +72,16 @@ export default function Home() {
               Dois sócios. Uma equipe de obra inteira.
             </h2>
             <p className="muted-text">
-              O Viver de Obra Engenharia é composto por dois sócios e uma vasta equipe de obra, que busca
-              entregar seu melhor para seus clientes durante todo o processo.
+              A Viver de Obra é formada por Carlos Alberto Cordeiro de Oliveira e Caio Santos de Oliveira,
+              sócios-administradores, e conta com uma vasta equipe de obra.
             </p>
             <ul className="vals">
               {VALORES.map((v) => (
                 <li key={v}>{v}</li>
               ))}
             </ul>
-            <Link className="btn" href="/sobre">
-              Conhecer a empresa
+            <Link className="btn" href="/quem-somos">
+              Quem somos
             </Link>
           </div>
           <figure className="split-media">

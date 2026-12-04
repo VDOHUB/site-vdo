@@ -55,10 +55,17 @@ test("honeypot fica fora do foco e da tela", async ({ page }) => {
   await expect(page.getByRole("textbox", { name: /Não preencha/ })).toHaveCount(0);
 });
 
-test("sobre mostra titulo, valores e servicos", async ({ page }) => {
+test("/sobre redireciona para /quem-somos", async ({ page }) => {
   await page.goto("/sobre");
+  await expect(page).toHaveURL(/\/quem-somos$/);
+});
+
+test("quem somos mostra nomes completos, valores e link para as marcas", async ({ page }) => {
+  await page.goto("/quem-somos");
   await expect(page.getByRole("heading", { name: "Engenharia que cuida do cliente do começo ao fim.", level: 1 })).toBeVisible();
-  for (const t of ["Honestidade", "Transparência", "Compromisso", "Execução de obras", "Reformas", "Impermeabilização"]) {
+  await expect(page.getByRole("heading", { name: "Carlos Alberto Cordeiro de Oliveira" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Caio Santos de Oliveira" })).toBeVisible();
+  for (const t of ["Honestidade", "Transparência", "Compromisso"]) {
     await expect(page.getByText(t, { exact: true }).first()).toBeVisible();
   }
   await expect(page.getByText(/a definir/i)).toHaveCount(0);

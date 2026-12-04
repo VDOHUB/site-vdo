@@ -176,5 +176,5 @@ Faça com o site novo já no ar (no endereço provisório e, depois, no domínio
   práticas 100 e SEO 100 (LCP ~3,3 s no lab com CPU 4x, CLS 0). A medição local oscila entre execuções (de 89 a 96);
   confirme no Vercel/PageSpeed Insights depois do deploy.
 - **Pendências de conteúdo:** o link do Facebook (`NEXT_PUBLIC_FACEBOOK_URL`) e o texto final da lista
-  de serviços (página Sobre, `SERVICOS` em `src/app/sobre/page.tsx`) dependem de confirmação do Carlos.
+  de serviços (`src/lib/servicos.ts`), marcas (`src/lib/marcas.ts`) e sócios (`src/lib/socios.ts`: funções e bios) dependem de confirmação do Carlos. Razão social, CNPJ e e-mail do rodapé ficam em `SITE` (`src/lib/site.ts`) e só aparecem quando preenchidos.
   Descrição e local das duas obras do seed também são provisórios: edite pelo Adm.

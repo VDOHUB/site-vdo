@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { SITE, NAV } from "./site";
+import { SITE } from "./site";
 
 describe("SITE", () => {
   it("monta a URL do WhatsApp com mensagem codificada", () => {
@@ -9,18 +9,6 @@ describe("SITE", () => {
   });
   it("monta a URL do WhatsApp sem mensagem", () => {
     expect(SITE.whatsappUrl()).toBe("https://api.whatsapp.com/send?phone=5562992445881");
-  });
-});
-
-describe("NAV", () => {
-  it("tem exatamente os rótulos esperados", () => {
-    expect(NAV.map((n) => n.label)).toEqual([
-      "Catálogo de Obras",
-      "Em andamento",
-      "Imóveis à venda",
-      "Sobre",
-      "Contato",
-    ]);
   });
 });
 
@@ -41,18 +29,15 @@ describe("SITE.social.facebook", () => {
   });
 });
 
-describe("ACCESS / VDO Club", () => {
-  it("href do Club usa o endereço padrão com variável vazia e a URL quando definida", async () => {
-    vi.stubEnv("NEXT_PUBLIC_VDOCLUB_URL", "");
-    vi.resetModules();
-    let m = await import("./site");
-    expect(m.ACCESS.find((a) => a.label === "VDO Club")!.href).toBe("https://vdoclub.viverdeobra.com/");
-    vi.stubEnv("NEXT_PUBLIC_VDOCLUB_URL", "https://club.example");
-    vi.resetModules();
-    m = await import("./site");
-    expect(m.ACCESS.find((a) => a.label === "VDO Club")!.href).toBe("https://club.example");
-    vi.unstubAllEnvs();
+describe("SITE dados cadastrais", () => {
+  it("razão social, CNPJ e e-mail começam vazios (rodapé só mostra se preenchidos)", () => {
+    expect(SITE.razaoSocial).toBeNull();
+    expect(SITE.cnpj).toBeNull();
+    expect(SITE.email).toBeNull();
   });
+});
+
+describe("SITE social", () => {
   it("Instagram novo e sem YouTube", () => {
     expect(SITE.social.instagram).toBe("https://www.instagram.com/viverdeobraconstrutora/");
     expect("youtube" in SITE.social).toBe(false);

@@ -1,7 +1,7 @@
 # Site Viver de Obra
 
 Site institucional da Viver de Obra Engenharia (Next.js 16, React 19, Tailwind 4, Supabase).
-Páginas públicas (Home, Catálogo de Obras, Em andamento, Imóveis à venda, Sobre, Contato) e a área
+Páginas públicas (Home, Quem somos, Nossas marcas e uma página por marca, Serviços, Projetos e obras com Catálogo, Em andamento e Imóveis à venda, Contato) e a área
 interna `/admin`.
 
 Para publicar o site, veja [docs/DEPLOY.md](docs/DEPLOY.md). Para aplicar a logo nos outros sistemas,
@@ -53,7 +53,7 @@ seguindo `scripts/media-manifest.json` (que também guarda o texto alternativo d
 - fotos: `public/obras/<slug>/<n>-800|1600.(webp|avif)`;
 - vídeo institucional (seção logo abaixo do topo): `public/hero/` (MP4 720p/1080p, WebM).
 
-As imagens dos sócios (topo da Home em dupla exposição, foto limpa da página Sobre e poster do vídeo) vêm de
+As imagens dos sócios (topo da Home em dupla exposição, foto limpa da página Quem somos e poster do vídeo) vêm de
 `node scripts/build-socios.mjs` (precisa de ffmpeg e do vídeo original em `HERO_SOURCE`); ele também gera
 `src/lib/hero-blur.generated.ts`. O recorte dos sócios (`scripts/socios-matte.png`) foi gerado uma vez, só como
 ferramenta de desenvolvimento, com `@imgly/background-removal-node` (segmentação local; não faz parte do site).

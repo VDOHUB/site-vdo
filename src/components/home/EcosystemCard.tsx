@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
 
@@ -46,8 +47,15 @@ export function EcosystemCard({ title, text, href, mark, meta, action = "Abrir" 
         </div>
       </SpotlightCard>
   );
+  if (href && !external) {
+    return (
+      <Link href={href} className="eco-card">
+        {body}
+      </Link>
+    );
+  }
   return href ? (
-    <a href={href} className="eco-card" {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+    <a href={href} className="eco-card" target="_blank" rel="noopener noreferrer">
       {body}
     </a>
   ) : (

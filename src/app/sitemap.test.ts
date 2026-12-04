@@ -23,13 +23,18 @@ describe("sitemap", () => {
         "https://viverdeobra.com/catalogo",
         "https://viverdeobra.com/andamento",
         "https://viverdeobra.com/imoveis",
-        "https://viverdeobra.com/sobre",
+        "https://viverdeobra.com/quem-somos",
+        "https://viverdeobra.com/marcas",
+        "https://viverdeobra.com/marcas/vdo-club",
+        "https://viverdeobra.com/servicos",
+        "https://viverdeobra.com/projetos",
         "https://viverdeobra.com/contato",
         "https://viverdeobra.com/catalogo/dunas-douradas",
         "https://viverdeobra.com/catalogo/agencia-bussola",
       ]),
     );
     expect(urls.some((u) => u.includes("/admin"))).toBe(false);
+    expect(urls).not.toContain("https://viverdeobra.com/sobre");
   });
 
   it("consulta todas as obras publicadas (qualquer status tem página)", async () => {
@@ -43,6 +48,6 @@ describe("sitemap", () => {
     listObras.mockRejectedValue(new Error("sem db"));
     const sitemap = (await import("./sitemap")).default;
     const urls = (await sitemap()).map((e) => e.url);
-    expect(urls).toHaveLength(6);
+    expect(urls).toHaveLength(15);
   });
 });

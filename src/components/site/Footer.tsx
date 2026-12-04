@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ACCESS, NAV, SITE } from "@/lib/site";
+import { MARCAS } from "@/lib/marcas";
+import { PROJETOS_NAV } from "@/lib/nav";
+import { SITE } from "@/lib/site";
 
 export function Footer() {
   const social = [
@@ -9,24 +11,38 @@ export function Footer() {
     { label: "Facebook", href: SITE.social.facebook },
   ].filter((s): s is { label: string; href: string } => Boolean(s.href));
 
+  const site = [
+    { href: "/quem-somos", label: "Quem somos" },
+    { href: "/servicos", label: "Serviços" },
+    ...PROJETOS_NAV,
+    { href: "/contato", label: "Contato" },
+  ];
+
   return (
     <footer className="site-footer">
       <div className="g">
         <div className="brand">
           <Image src="/brand/logo-preto-amarelo.png" alt="Viver de Obra" width={54} height={46} className="logo" style={{ height: 46, width: "auto" }} />
-          <p className="muted">Obra sem dor de cabeça. Construtora boutique em Anápolis, Goiás.</p>
+          <p className="muted"><strong>{SITE.legalName}</strong></p>
+          {SITE.razaoSocial && <p className="muted">{SITE.razaoSocial}</p>}
+          {SITE.cnpj && <p className="muted">CNPJ {SITE.cnpj}</p>}
           <p className="muted">{SITE.address}</p>
+          {SITE.email && (
+            <p className="muted">
+              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            </p>
+          )}
         </div>
         <div>
           <h4>Site</h4>
-          {NAV.map((n) => (
+          {site.map((n) => (
             <Link key={n.href} href={n.href}>{n.label}</Link>
           ))}
         </div>
         <div>
-          <h4>Ecossistema</h4>
-          {ACCESS.filter((a): a is typeof a & { href: string } => Boolean(a.href)).map((a) => (
-            <a key={a.label} href={a.href}>{a.label}</a>
+          <h4>Nossas marcas</h4>
+          {MARCAS.map((m) => (
+            <Link key={m.slug} href={`/marcas/${m.slug}`}>{m.name}</Link>
           ))}
         </div>
         <div>
@@ -37,7 +53,7 @@ export function Footer() {
         </div>
       </div>
       <div className="copy">
-        <span>© Viver de Obra Engenharia</span>
+        <span>© {SITE.legalName}</span>
         <span>{SITE.hours}</span>
       </div>
     </footer>

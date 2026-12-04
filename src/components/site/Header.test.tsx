@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Header } from "./Header";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 vi.mock("next/image", () => ({
@@ -8,46 +9,48 @@ vi.mock("next/image", () => ({
   default: (p: { alt: string }) => <img alt={p.alt} />,
 }));
 
-afterEach(() => {
-  cleanup();
-  vi.unstubAllEnvs();
-  vi.resetModules();
-});
+afterEach(cleanup);
 
-async function load() {
-  const { Header } = await import("./Header");
-  return render(<Header />);
-}
-
-describe("Header: menu Acessar", () => {
-  it("abre, liga aria-controls ao menu e fecha com Escape devolvendo o foco", async () => {
-    vi.stubEnv("NEXT_PUBLIC_VDOCLUB_URL", "https://club.example");
-    await load();
-    const btn = screen.getByRole("button", { name: /Acessar/ });
+describe("Header: dropdowns", () => {
+  it("Nossas marcas abre, liga aria-controls ao menu e fecha com Escape devolvendo o foco", () => {
+    render(<Header />);
+    const btn = screen.getByRole("button", { name: /Nossas marcas/ });
     fireEvent.click(btn);
     expect(btn.getAttribute("aria-expanded")).toBe("true");
     expect(document.getElementById(btn.getAttribute("aria-controls")!)).not.toBeNull();
+    expect(screen.getByRole("link", { name: /VDO Club/ }).getAttribute("href")).toBe("/marcas/vdo-club");
     fireEvent.keyDown(document, { key: "Escape" });
     expect(btn.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(btn);
   });
 
-  it("fecha com pointerdown fora, mas não dentro", async () => {
-    vi.stubEnv("NEXT_PUBLIC_VDOCLUB_URL", "https://club.example");
-    await load();
-    const btn = screen.getByRole("button", { name: /Acessar/ });
+  it("fecha com pointerdown fora, mas não dentro", () => {
+    render(<Header />);
+    const btn = screen.getByRole("button", { name: /Nossas marcas/ });
     fireEvent.click(btn);
-    fireEvent.pointerDown(screen.getByText("Salas comerciais por assinatura"));
+    fireEvent.pointerDown(screen.getByText("Todas as marcas"));
     expect(btn.getAttribute("aria-expanded")).toBe("true");
     fireEvent.pointerDown(document.body);
     expect(btn.getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("sem NEXT_PUBLIC_VDOCLUB_URL o VDO Club usa o endereço padrão", async () => {
-    vi.stubEnv("NEXT_PUBLIC_VDOCLUB_URL", "");
-    await load();
-    fireEvent.click(screen.getByRole("button", { name: /Acessar/ }));
-    expect(screen.getByText("VDO Club").closest("a")?.getAttribute("href")).toBe("https://vdoclub.viverdeobra.com/");
-    expect(screen.getByText("VDO Hub")).toBeTruthy();
+  it("abrir Projetos e obras fecha Nossas marcas e lista as 3 páginas", () => {
+    render(<Header />);
+    const marcas = screen.getByRole("button", { name: /Nossas marcas/ });
+    const projetos = screen.getByRole("button", { name: /Projetos e obras/ });
+    fireEvent.click(marcas);
+    fireEvent.pointerDown(projetos);
+    fireEvent.click(projetos);
+    expect(marcas.getAttribute("aria-expanded")).toBe("false");
+    expect(projetos.getAttribute("aria-expanded")).toBe("true");
+    for (const t of ["Catálogo de Obras", "Em andamento", "Imóveis à venda"]) {
+      expect(screen.getByRole("link", { name: new RegExp(t) })).toBeTruthy();
+    }
+  });
+
+  it("tem o CTA do WhatsApp e não tem mais o botão Acessar", () => {
+    render(<Header />);
+    expect(screen.getByRole("link", { name: /WhatsApp/ }).getAttribute("href")).toContain("whatsapp.com");
+    expect(screen.queryByRole("button", { name: /Acessar/ })).toBeNull();
   });
 });

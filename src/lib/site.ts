@@ -11,6 +11,10 @@ const PHONE = "5562992445881";
 export const SITE = {
   name: "Viver de Obra",
   legalName: "Viver de Obra Engenharia",
+  /** Dados cadastrais: o rodapé só os mostra quando preenchidos (o cliente deve fornecer). */
+  razaoSocial: null as string | null,
+  cnpj: null as string | null,
+  email: null as string | null,
   description:
     "Construtora boutique em Anápolis, Goiás. Obra sem dor de cabeça: execução com segurança, prazo combinado e acompanhamento de perto.",
   whatsapp: "(62) 99244-5881",
@@ -34,24 +38,3 @@ export const SITE = {
     facebook: (process.env.NEXT_PUBLIC_FACEBOOK_URL || null) as string | null,
   },
 };
-
-export const NAV: { href: string; label: string }[] = [
-  { href: "/catalogo", label: "Catálogo de Obras" },
-  { href: "/andamento", label: "Em andamento" },
-  { href: "/imoveis", label: "Imóveis à venda" },
-  { href: "/sobre", label: "Sobre" },
-  { href: "/contato", label: "Contato" },
-];
-
-export const ACCESS: { label: string; desc: string; href: string | null }[] = [
-  {
-    label: "VDO Hub",
-    desc: "Salas comerciais por assinatura",
-    href: "https://vdohub.viverdeobra.com",
-  },
-  {
-    label: "VDO Club",
-    desc: "Arquitetos e fornecedores",
-    href: process.env.NEXT_PUBLIC_VDOCLUB_URL || "https://vdoclub.viverdeobra.com/",
-  },
-];

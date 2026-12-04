@@ -4,28 +4,29 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ACCESS, NAV } from "@/lib/site";
+import { NAV } from "@/lib/nav";
+import { SITE } from "@/lib/site";
+import { WhatsAppIcon } from "./WhatsAppIcon";
 
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [acc, setAcc] = useState(false);
+  const [group, setGroup] = useState<string | null>(null);
+  const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const accRef = useRef<HTMLDivElement>(null);
-  const accBtnRef = useRef<HTMLButtonElement>(null);
-  const links = ACCESS.filter((a): a is typeof a & { href: string } => Boolean(a.href));
-
-  // Menu "Acessar": fecha com Escape (devolvendo o foco ao botão) e com clique fora.
+  // Dropdowns: fecham com Escape (devolvendo o foco ao botão) e com clique fora.
   useEffect(() => {
-    if (!acc) return;
+    if (!group) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setAcc(false);
-        accBtnRef.current?.focus();
+        const id = group;
+        setGroup(null);
+        btnRefs.current[id]?.focus();
       }
     };
     const onDown = (e: PointerEvent) => {
-      if (accRef.current && !accRef.current.contains(e.target as Node)) setAcc(false);
+      const dd = (e.target as Element | null)?.closest?.("[data-dd]");
+      if (dd?.getAttribute("data-dd") !== group) setGroup(null);
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
@@ -33,11 +34,11 @@ export function Header() {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown);
     };
-  }, [acc]);
+  }, [group]);
 
   const close = () => {
     setOpen(false);
-    setAcc(false);
+    setGroup(null);
   };
 
   return (
@@ -58,27 +59,57 @@ export function Header() {
         </button>
         <nav id="main-nav" aria-label="Principal" className={`main-nav${open ? " show" : ""}`}>
           <div className="links">
-            {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="link" onClick={close} aria-current={pathname === n.href ? "page" : undefined}>
-                {n.label}
-              </Link>
-            ))}
+            {NAV.map((n) => {
+              if (n.kind === "link") {
+                return (
+                  <Link key={n.href} href={n.href} className="link" onClick={close} aria-current={pathname === n.href ? "page" : undefined}>
+                    {n.label}
+                  </Link>
+                );
+              }
+              const isOpen = group === n.id;
+              const menuId = `dd-${n.id}`;
+              const active = pathname.startsWith(n.base) || n.items.some((i) => pathname.startsWith(i.href));
+              return (
+                <div className="dd" data-dd={n.id} key={n.id}>
+                  <button
+                    type="button"
+                    className={`link dd-btn${active ? " active" : ""}`}
+                    ref={(el) => {
+                      btnRefs.current[n.id] = el;
+                    }}
+                    aria-haspopup="true"
+                    aria-expanded={isOpen}
+                    aria-controls={menuId}
+                    onClick={() => setGroup(isOpen ? null : n.id)}
+                  >
+                    {n.label} <span aria-hidden="true">▾</span>
+                  </button>
+                  {isOpen && (
+                    <div className="dd-menu" id={menuId}>
+                      {n.items.map((i) => (
+                        <Link key={i.href} href={i.href} onClick={close} aria-current={pathname === i.href ? "page" : undefined}>
+                          <b>{i.label}</b>
+                          {i.desc && <small>{i.desc}</small>}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
-          <div className="acc" ref={accRef}>
-            <button type="button" ref={accBtnRef} aria-haspopup="true" aria-expanded={acc} aria-controls="acc-menu" onClick={() => setAcc((v) => !v)}>
-              Acessar ▾
-            </button>
-            {acc && (
-              <div className="acc-menu" id="acc-menu">
-                {links.map((a) => (
-                  <a key={a.label} href={a.href} onClick={close}>
-                    <b>{a.label}</b>
-                    <small>{a.desc}</small>
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
+          <a
+            className="nav-cta"
+            href={SITE.whatsappUrl("Olá! Vim pelo site e quero conversar sobre uma obra.")}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <WhatsAppIcon className="wa-ico" />
+            <span>
+              <span className="cta-long">Falar no </span>WhatsApp
+            </span>
+          </a>
         </nav>
       </div>
     </header>
