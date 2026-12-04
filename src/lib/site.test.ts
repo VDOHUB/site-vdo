@@ -30,9 +30,9 @@ describe("SITE.social.facebook", () => {
 });
 
 describe("SITE dados cadastrais", () => {
-  it("razão social, CNPJ e e-mail começam vazios (rodapé só mostra se preenchidos)", () => {
-    expect(SITE.razaoSocial).toBeNull();
-    expect(SITE.cnpj).toBeNull();
+  it("razão social e CNPJ informados; e-mail ainda vazio (rodapé só mostra se preenchido)", () => {
+    expect(SITE.razaoSocial).toBe("Viver de Obra Construções Ltda");
+    expect(SITE.cnpj).toBe("44.735.677/0001-43");
     expect(SITE.email).toBeNull();
   });
 });

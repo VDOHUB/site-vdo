@@ -8,6 +8,13 @@ export function siteUrl(): string {
   return raw.replace(/\/+$/, "");
 }
 
+function orgIds(): Record<string, string> {
+  return {
+    ...(SITE.razaoSocial ? { legalName: SITE.razaoSocial } : {}),
+    ...(SITE.cnpj ? { taxID: SITE.cnpj } : {}),
+  };
+}
+
 /** Dados estruturados (schema.org) da empresa, para a Home. Campos nulos ficam de fora. */
 export function localBusinessJsonLd(): Record<string, unknown> {
   const sameAs = [SITE.social.instagram, SITE.social.google, SITE.social.facebook].filter(
@@ -18,6 +25,7 @@ export function localBusinessJsonLd(): Record<string, unknown> {
     "@context": "https://schema.org",
     "@type": ["GeneralContractor", "LocalBusiness"],
     name: SITE.legalName,
+    ...orgIds(),
     description: SITE.description,
     url: siteUrl(),
     image: `${siteUrl()}/opengraph-image.png`,
@@ -59,6 +67,7 @@ export function aboutJsonLd(): Record<string, unknown> {
     mainEntity: {
       "@type": "Organization",
       name: SITE.legalName,
+      ...orgIds(),
       url: siteUrl(),
       sameAs: sameAsList(),
     },

@@ -170,5 +170,6 @@ export function getMarca(slug: string): Marca | undefined {
 
 /** Frase obrigatória em toda página de marca (relação e responsáveis, sem inventar pessoa jurídica). */
 export function ecossistemaFrase(m: Marca): string {
-  return `${m.name} integra o ecossistema Viver de Obra, operado por Carlos Alberto Cordeiro de Oliveira e Caio Santos de Oliveira.`;
+  const empresa = SITE.razaoSocial ? `${SITE.razaoSocial}${SITE.cnpj ? ` (CNPJ ${SITE.cnpj})` : ""}, de ` : "";
+  return `${m.name} integra o ecossistema Viver de Obra, operado por ${empresa}Carlos Alberto Cordeiro de Oliveira e Caio Santos de Oliveira.`;
 }

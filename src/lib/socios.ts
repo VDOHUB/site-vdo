@@ -6,8 +6,8 @@ export type Socio = {
   bio?: string;
 };
 
-/** Ambos integram a administração da empresa (informação do cliente). Funções e bios: o cliente deve fornecer. */
+/** Ambos integram a administração da empresa (informação do cliente). Funções confirmadas pelo cliente; bios ainda não fornecidas. */
 export const SOCIOS: Socio[] = [
-  { nome: "Carlos Alberto Cordeiro de Oliveira" },
-  { nome: "Caio Santos de Oliveira" },
+  { nome: "Carlos Alberto Cordeiro de Oliveira", funcao: "Sócio-administrador · Área comercial" },
+  { nome: "Caio Santos de Oliveira", funcao: "Sócio-administrador · Execução de obras" },
 ];

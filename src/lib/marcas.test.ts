@@ -44,7 +44,7 @@ describe("MARCAS", () => {
 
   it("frase do ecossistema cita os responsáveis pelo nome completo", () => {
     expect(ecossistemaFrase(getMarca("vdo-hub")!)).toBe(
-      "VDO Hub integra o ecossistema Viver de Obra, operado por Carlos Alberto Cordeiro de Oliveira e Caio Santos de Oliveira.",
+      "VDO Hub integra o ecossistema Viver de Obra, operado por Viver de Obra Construções Ltda (CNPJ 44.735.677/0001-43), de Carlos Alberto Cordeiro de Oliveira e Caio Santos de Oliveira.",
     );
   });
 

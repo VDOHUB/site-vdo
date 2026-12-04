@@ -12,8 +12,8 @@ export const SITE = {
   name: "Viver de Obra",
   legalName: "Viver de Obra Engenharia",
   /** Dados cadastrais: o rodapé só os mostra quando preenchidos (o cliente deve fornecer). */
-  razaoSocial: null as string | null,
-  cnpj: null as string | null,
+  razaoSocial: "Viver de Obra Construções Ltda" as string | null,
+  cnpj: "44.735.677/0001-43" as string | null,
   email: null as string | null,
   description:
     "Construtora boutique em Anápolis, Goiás. Obra sem dor de cabeça: execução com segurança, prazo combinado e acompanhamento de perto.",

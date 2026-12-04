@@ -25,7 +25,7 @@ export const HERO_SLIDES = [
 
 /** Foto limpa dos sócios (página Sobre). */
 export const sociosFoto = {
-  alt: "Os dois sócios da Viver de Obra de pé em uma obra: um de camisa polo verde, segurando o capacete, e outro de camisa amarela, com capacete preto",
+  alt: "Carlos Alberto Cordeiro de Oliveira (à esquerda) e Caio Santos de Oliveira (à direita), sócios da Viver de Obra, em uma obra",
   width: 1200,
   height: 823,
   avif: ["/sobre/socios-600.avif 600w", "/sobre/socios-1200.avif 1200w"],

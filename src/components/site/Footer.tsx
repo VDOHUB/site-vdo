@@ -24,8 +24,9 @@ export function Footer() {
         <div className="brand">
           <Image src="/brand/logo-preto-amarelo.png" alt="Viver de Obra" width={54} height={46} className="logo" style={{ height: 46, width: "auto" }} />
           <p className="muted"><strong>{SITE.legalName}</strong></p>
-          {SITE.razaoSocial && <p className="muted">{SITE.razaoSocial}</p>}
-          {SITE.cnpj && <p className="muted">CNPJ {SITE.cnpj}</p>}
+          {(SITE.razaoSocial || SITE.cnpj) && (
+            <p className="muted">{[SITE.razaoSocial, SITE.cnpj && `CNPJ ${SITE.cnpj}`].filter(Boolean).join(" · ")}</p>
+          )}
           <p className="muted">{SITE.address}</p>
           {SITE.email && (
             <p className="muted">
