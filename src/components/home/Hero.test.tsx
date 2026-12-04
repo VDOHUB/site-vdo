@@ -20,9 +20,16 @@ describe("Hero", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Obra sem dor de cabeça." })).toBeTruthy();
   });
 
-  it("tem as chamadas para o catálogo e orçamento", () => {
+  it("tem as chamadas para o portfólio e orçamento", () => {
     render(<Hero />);
-    expect(screen.getByRole("link", { name: /Ver Catálogo de Obras/ }).getAttribute("href")).toBe("/catalogo");
+    expect(screen.getByRole("link", { name: /Ver portfólio de obras/ }).getAttribute("href")).toBe("/marcas/vdo-construtora");
     expect(screen.getByRole("link", { name: /Pedir orçamento/ }).getAttribute("href")).toBe("/contato");
+  });
+
+  it("usa as fotos recebidas (uploads do Adm só em webp) e fica estático com uma só foto", () => {
+    const { container } = render(<Hero slides={[{ avif: null, webp: "https://x.test/a.jpg" }]} />);
+    const img = container.querySelector(".hero-slide.is-first img")!;
+    expect(img.getAttribute("src")).toBe("https://x.test/a.jpg");
+    expect(container.querySelector(".hero-slide.is-first source")).toBeNull();
   });
 });

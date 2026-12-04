@@ -89,7 +89,46 @@ describe("validateObraInput", () => {
       vagas: null,
       progresso: null,
       publicado: true,
+      tipo_imovel: null,
+      situacao: null,
+      area_lote_m2: null,
+      suites: null,
+      banheiros: null,
+      andar_posicao: null,
+      bairro: null,
+      diferenciais: [],
     });
+  });
+
+  it("ficha do imóvel: normaliza lote com vírgula e diferenciais por linha", () => {
+    const v = validateObraInput({
+      ...base,
+      tipo_imovel: "casa",
+      situacao: "pronto",
+      area_lote_m2: "300,5",
+      suites: "2",
+      banheiros: "3",
+      bairro: " Jundiaí ",
+      diferenciais: ["Piscina", "- Churrasqueira", "", "piscina", ""].join("\n"),
+    });
+    expect(v.ok).toBe(true);
+    if (!v.ok) return;
+    expect(v.data).toMatchObject({
+      tipo_imovel: "casa",
+      situacao: "pronto",
+      area_lote_m2: 300.5,
+      suites: 2,
+      banheiros: 3,
+      bairro: "Jundiaí",
+      diferenciais: ["Piscina", "Churrasqueira"],
+    });
+  });
+
+  it("ficha do imóvel: rejeita tipo, situação e lote inválidos", () => {
+    const v = validateObraInput({ ...base, tipo_imovel: "castelo", situacao: "quase", area_lote_m2: "abc" });
+    expect(v.ok).toBe(false);
+    if (v.ok) return;
+    expect(Object.keys(v.errors).sort()).toEqual(["area_lote_m2", "situacao", "tipo_imovel"]);
   });
 
   it("titulo vazio", () => {

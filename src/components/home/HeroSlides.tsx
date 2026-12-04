@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { HERO_SLIDES, HERO_SLIDE_SECONDS } from "@/lib/media";
+import { HERO_SLIDE_SECONDS, type HeroSlide } from "@/lib/media";
 
 /** Demais slides do topo: só entram depois do load + ocioso, para não disputar rede com o LCP (1º slide). */
-export function HeroSlides() {
+export function HeroSlides({ slides }: { slides: HeroSlide[] }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let cancelled = false;
@@ -24,10 +24,10 @@ export function HeroSlides() {
   if (!ready) return null;
   return (
     <>
-      {HERO_SLIDES.slice(1).map((s, i) => (
-        <picture key={s.src} className="hero-slide" style={{ animationDelay: `${(i + 1) * HERO_SLIDE_SECONDS - 1.2}s` }}>
-          <source type="image/avif" srcSet={`${s.src}.avif`} />
-          <img src={`${s.src}.webp`} alt="" width={1600} height={1067} loading="lazy" decoding="async" />
+      {slides.map((s, i) => (
+        <picture key={`${i}-${s.webp}`} className="hero-slide" style={{ animationDelay: `${(i + 1) * HERO_SLIDE_SECONDS - 1.2}s` }}>
+          {s.avif && <source type="image/avif" srcSet={s.avif} />}
+          <img src={s.webp} alt="" width={1600} height={1067} loading="lazy" decoding="async" />
         </picture>
       ))}
     </>

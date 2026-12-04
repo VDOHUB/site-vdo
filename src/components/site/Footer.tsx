@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MARCAS } from "@/lib/marcas";
-import { PROJETOS_NAV } from "@/lib/nav";
 import { SITE } from "@/lib/site";
 
 export function Footer() {
@@ -14,7 +13,6 @@ export function Footer() {
   const site = [
     { href: "/quem-somos", label: "Quem somos" },
     { href: "/servicos", label: "Serviços" },
-    ...PROJETOS_NAV,
     { href: "/contato", label: "Contato" },
   ];
 

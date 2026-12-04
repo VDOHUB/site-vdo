@@ -30,10 +30,16 @@ acesso às contas abaixo. Reserve cerca de 1 hora.
    - **service_role key** (vira `SUPABASE_SERVICE_ROLE_KEY`). Esta é secreta: dá acesso total ao banco.
 6. Guarde também o **Reference ID** do projeto (em Project Settings > General).
 
-## 2. Criar as tabelas (migrações 0001 a 0004)
+> **Atenção, site já publicado:** aplique a migração **`0005_imovel_fields.sql`** no Supabase
+> (`npx supabase db push`, ou cole o arquivo no SQL Editor). Ela cria os campos da ficha dos
+> imóveis (tipo, lote, suítes, banheiros, bairro, situação, diferenciais, andar/posição). Sem ela, o
+> formulário de imóvel do Adm dá erro ao salvar e as páginas de imóvel falham ao carregar os dados novos.
+> Teste SQL: `supabase/tests/imovel_fields.test.sql`.
+
+## 2. Criar as tabelas (migrações 0001 a 0005)
 
 As migrações ficam em `supabase/migrations/` (`0001_init.sql`, `0002_storage.sql`,
-`0003_destaque_ordem.sql`, `0004_leads_server_only.sql`). Elas criam as tabelas, as regras de segurança (RLS) e o bucket de fotos.
+`0003_destaque_ordem.sql`, `0004_leads_server_only.sql`, `0005_imovel_fields.sql`). Elas criam as tabelas, as regras de segurança (RLS) e o bucket de fotos.
 
 No computador do desenvolvedor, dentro da pasta do projeto:
 
@@ -44,7 +50,7 @@ npx supabase@latest db push
 ```
 
 - `link` pede a senha do banco (passo 1.3).
-- `db push` lista as 4 migrações e pede confirmação. Responda `Y`.
+- `db push` lista as 5 migrações (em um banco que já estava no ar, só a **0005** é nova) e pede confirmação. Responda `Y`.
 
 **O que NÃO rodar em produção:**
 

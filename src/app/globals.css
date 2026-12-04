@@ -119,7 +119,7 @@ h3 { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
 .muted-text { color: var(--mute); max-width: 52ch; }
 
 /* ---------- hero ---------- */
-.hero { position: relative; isolation: isolate; display: flex; align-items: center; min-height: clamp(560px, calc(100svh - var(--header-h)), 820px); overflow: hidden; background: #171716; }
+.hero { position: relative; isolation: isolate; display: flex; align-items: center; min-height: max(560px, calc(100svh - var(--header-h))); overflow: hidden; background: #171716; }
 .hero-media, .hero-scrim, .hero-tone { position: absolute; inset: 0; }
 .hero-media { z-index: -3; }
 .hero-slide { position: absolute; inset: 0; opacity: 0; animation: hero-fade calc(var(--slide-s) * 6) ease-in-out infinite; }
@@ -362,6 +362,7 @@ body:has(.adm) .site-footer { display: none; }
 .edit input:not([type="checkbox"]), .edit select, .edit textarea { background: var(--bg) !important; }
 .edit label[hidden], .edit fieldset[hidden] { display: none; }
 .edit fieldset.imovel { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.edit fieldset.imovel .full { grid-column: 1 / -1; }
 .edit fieldset.imovel legend { padding: 0 6px; color: var(--mute); font-size: 13px; }
 .edit .check { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .edit .check input { width: 18px; height: 18px; accent-color: var(--y); }
@@ -489,3 +490,30 @@ body:has(.adm) .site-footer { display: none; }
 @media (max-width: 820px) { .marca-cols { grid-template-columns: 1fr; } }
 .marca-access .btn { white-space: normal; text-align: center; max-width: 100%; }
 @media (max-width: 820px) { .marca-access .cta-actions { width: 100%; } .marca-access .btn { width: 100%; } }
+.marca-sec { margin-top: 56px; scroll-margin-top: calc(var(--header-h) + 16px); }
+.marca-sec > .muted-text { margin: -4px 0 24px; }
+.marca-sec .filtro, .marca-sec .chips { margin-bottom: 20px; }
+
+/* ---------- página do imóvel ---------- */
+.imovel-page { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+.imovel-gallery { position: relative; }
+.imovel-side { position: sticky; top: calc(var(--header-h) + 16px); display: grid; gap: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: clamp(20px, 3vw, 30px); }
+.imovel-side-preco { font-family: var(--font-display); font-size: clamp(26px, 3vw, 34px); font-weight: 800; }
+.imovel-side-status { color: #ff8a8a; font-weight: 600; }
+.imovel-ficha-dl { margin: 0; display: grid; }
+.imovel-ficha-dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+.imovel-ficha-dl dt { color: var(--mute); }
+.imovel-ficha-dl dd { margin: 0; font-weight: 600; text-align: right; }
+.imovel-desc { margin-top: clamp(32px, 5vw, 56px); max-width: 68ch; }
+.imovel-desc h2 { font-size: 26px; margin-bottom: 14px; }
+.imovel-desc h3 { font-size: 18px; margin: 24px 0 12px; }
+.imovel-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.imovel-tags li { border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 14px; background: var(--card); }
+@media (max-width: 900px) { .imovel-page { grid-template-columns: 1fr; } .imovel-side { position: static; } }
+
+/* Home = só o topo: uma tela, sem rodapé (o rodapé do Adm e da Home ficam ocultos). */
+body:has(.home) .site-footer { display: none; }
+.home .hero { height: max(560px, calc(100svh - var(--header-h))); }
+.hero-legal { position: absolute; left: 0; right: 0; bottom: 14px; max-width: 1180px; margin: 0 auto; padding-inline: 16px; font-size: 12px; color: #bdb8ab; pointer-events: none; }
+@media (max-width: 980px) { .hero-legal { display: none; } }
+@media (max-width: 820px) { .home .hero-content { padding-bottom: 168px; } }

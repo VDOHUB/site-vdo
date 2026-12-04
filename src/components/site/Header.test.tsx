@@ -34,18 +34,9 @@ describe("Header: dropdowns", () => {
     expect(btn.getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("abrir Projetos e obras fecha Nossas marcas e lista as 3 páginas", () => {
+  it("não tem mais o dropdown Projetos e obras", () => {
     render(<Header />);
-    const marcas = screen.getByRole("button", { name: /Nossas marcas/ });
-    const projetos = screen.getByRole("button", { name: /Projetos e obras/ });
-    fireEvent.click(marcas);
-    fireEvent.pointerDown(projetos);
-    fireEvent.click(projetos);
-    expect(marcas.getAttribute("aria-expanded")).toBe("false");
-    expect(projetos.getAttribute("aria-expanded")).toBe("true");
-    for (const t of ["Catálogo de Obras", "Em andamento", "Imóveis à venda"]) {
-      expect(screen.getByRole("link", { name: new RegExp(t) })).toBeTruthy();
-    }
+    expect(screen.queryByRole("button", { name: /Projetos e obras/ })).toBeNull();
   });
 
   it("tem o CTA do WhatsApp e não tem mais o botão Acessar", () => {

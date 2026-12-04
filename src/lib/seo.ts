@@ -1,3 +1,4 @@
+import { photoUrl } from "./photo";
 import { OPENING, SITE } from "./site";
 
 const FALLBACK_URL = "https://viverdeobra.com";
@@ -99,5 +100,24 @@ export function marcaJsonLd(m: { slug: string; name: string; short: string; logo
     url: `${siteUrl()}/marcas/${m.slug}`,
     ...(m.logo ? { logo: `${siteUrl()}${m.logo.src}` } : {}),
     brand: { "@type": "Organization", name: SITE.legalName, url: siteUrl() },
+  };
+}
+
+/** Página de um imóvel: anúncio imobiliário com foto de capa. */
+export function imovelJsonLd(o: {
+  slug: string;
+  titulo: string;
+  descricao: string;
+  fotos: { path: string }[];
+}): Record<string, unknown> {
+  const cover = o.fotos[0];
+  const img = cover ? photoUrl(cover.path, 1600) : null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: o.titulo,
+    url: `${siteUrl()}/imoveis/${o.slug}`,
+    ...(o.descricao ? { description: o.descricao.slice(0, 300) } : {}),
+    ...(img ? { image: img.startsWith("http") ? img : `${siteUrl()}${img}` } : {}),
   };
 }

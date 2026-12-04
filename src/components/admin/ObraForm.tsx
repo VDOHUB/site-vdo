@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { saveObra, type ActionResult } from "@/lib/admin/actions";
 import { OBRA_LIMITS } from "@/lib/admin/validation";
+import { SITUACAO_LABEL, TIPO_IMOVEL_LABEL } from "@/lib/obra-view";
 import type { Obra } from "@/lib/types";
 
 const STATUS: { value: Obra["status"]; label: string }[] = [
@@ -91,7 +92,7 @@ export function ObraForm({ obra }: { obra?: Obra }) {
           <Err id="e-preco" msg={errors.preco} />
         </label>
         <label htmlFor="f-area">
-          Área
+          Área construída
           <input {...field("area")} maxLength={OBRA_LIMITS.area} defaultValue={obra?.area ?? ""} placeholder="120 m²" />
           <Err id="e-area" msg={errors.area} />
         </label>
@@ -104,6 +105,60 @@ export function ObraForm({ obra }: { obra?: Obra }) {
           Vagas
           <input {...field("vagas")} type="number" inputMode="numeric" min={0} max={99} step={1} defaultValue={obra?.vagas ?? ""} />
           <Err id="e-vagas" msg={errors.vagas} />
+        </label>
+        <label htmlFor="f-tipo_imovel">
+          Tipo de imóvel
+          <select {...field("tipo_imovel")} defaultValue={obra?.tipo_imovel ?? ""}>
+            <option value="">Não informar</option>
+            {Object.entries(TIPO_IMOVEL_LABEL).map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </select>
+          <Err id="e-tipo_imovel" msg={errors.tipo_imovel} />
+        </label>
+        <label htmlFor="f-situacao">
+          Situação
+          <select {...field("situacao")} defaultValue={obra?.situacao ?? ""}>
+            <option value="">Não informar</option>
+            {Object.entries(SITUACAO_LABEL).map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </select>
+          <Err id="e-situacao" msg={errors.situacao} />
+        </label>
+        <label htmlFor="f-area_lote_m2">
+          Tamanho do lote (m²)
+          <input {...field("area_lote_m2")} inputMode="decimal" defaultValue={obra?.area_lote_m2 ?? ""} placeholder="300" />
+          <Err id="e-area_lote_m2" msg={errors.area_lote_m2} />
+        </label>
+        <label htmlFor="f-suites">
+          Suítes
+          <input {...field("suites")} type="number" inputMode="numeric" min={0} max={99} step={1} defaultValue={obra?.suites ?? ""} />
+          <Err id="e-suites" msg={errors.suites} />
+        </label>
+        <label htmlFor="f-banheiros">
+          Banheiros
+          <input {...field("banheiros")} type="number" inputMode="numeric" min={0} max={99} step={1} defaultValue={obra?.banheiros ?? ""} />
+          <Err id="e-banheiros" msg={errors.banheiros} />
+        </label>
+        <label htmlFor="f-andar_posicao">
+          Andar / posição
+          <input {...field("andar_posicao")} maxLength={OBRA_LIMITS.andar_posicao} defaultValue={obra?.andar_posicao ?? ""} placeholder="Ex.: 5º andar, frente" />
+          <Err id="e-andar_posicao" msg={errors.andar_posicao} />
+        </label>
+        <label htmlFor="f-bairro">
+          Bairro
+          <input {...field("bairro")} maxLength={OBRA_LIMITS.bairro} defaultValue={obra?.bairro ?? ""} placeholder="Ex.: Jundiaí" />
+          <Err id="e-bairro" msg={errors.bairro} />
+        </label>
+        <label className="full" htmlFor="f-diferenciais">
+          Diferenciais (um por linha)
+          <textarea {...field("diferenciais")} rows={4} defaultValue={(obra?.diferenciais ?? []).join("\n")} placeholder={"Piscina\nChurrasqueira\nPortão eletrônico"} />
+          <Err id="e-diferenciais" msg={errors.diferenciais} />
         </label>
       </fieldset>
       <label className="full" htmlFor="f-descricao">

@@ -67,7 +67,7 @@ export const MARCAS: Marca[] = [
     does: [
       "Executa obras do projeto à entrega, com equipe de obra e acompanhamento de perto.",
       "Faz reformas e acabamentos.",
-      "Mostra etapas e resultados das obras no catálogo e no Instagram.",
+      "Mostra o portfólio: obras realizadas e obras em andamento, nesta mesma página.",
     ],
     logo: LOGO_VDO,
     wordmark: { top: "VDO", bottom: "Construtora" },
@@ -89,7 +89,7 @@ export const MARCAS: Marca[] = [
     does: [
       "Desenvolve empreendimentos imobiliários.",
       "Divulga empreendimentos e imóveis disponíveis.",
-      "Reúne as informações de contato para quem quer conhecer os lançamentos.",
+      "Apresenta, nesta página, os imóveis à venda, cada um com ficha completa e contato por WhatsApp.",
     ],
     logo: null,
     wordmark: { top: "VDO", bottom: "Incorporadora" },

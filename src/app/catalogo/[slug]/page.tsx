@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache, Suspense } from "react";
 import { Gallery } from "@/components/obras/Gallery";
 import { STATUS_LABEL } from "@/components/obras/ObraCard";
@@ -21,11 +21,13 @@ async function Detalhe({ params }: Props) {
   const { slug } = await params;
   const obra = await getObra(slug);
   if (!obra) notFound();
+  // Imóveis têm página própria.
+  if (obra.status === "a_venda" || obra.status === "vendido") redirect(`/imoveis/${obra.slug}`);
 
   return (
     <>
       <nav aria-label="Navegação" className="crumbs">
-        <Link href="/catalogo">← Catálogo de Obras</Link>
+        <Link href="/marcas/vdo-construtora#obras-realizadas">← VDO Construtora</Link>
       </nav>
       <header className="page-head">
         <p className="eyebrow">{obra.tipo === "corporativo" ? "Corporativo" : "Residencial"}</p>

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("menu mobile: accordion de Projetos e obras navega para o Catálogo", async ({ page }) => {
+test("menu mobile: accordion de Nossas marcas navega para a VDO Construtora", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   // Num dev server frio o clique pode chegar antes da hidratação; repete até o menu abrir.
@@ -10,10 +10,10 @@ test("menu mobile: accordion de Projetos e obras navega para o Catálogo", async
     await expect(burger).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
   }).toPass();
   const nav = page.getByRole("navigation", { name: "Principal" });
-  await nav.getByRole("button", { name: /Projetos e obras/ }).click();
-  await nav.getByRole("link", { name: /Catálogo de Obras/ }).click();
-  await expect(page).toHaveURL(/\/catalogo$/);
-  await expect(page.getByRole("heading", { name: "Catálogo de Obras", level: 1 })).toBeVisible();
+  await nav.getByRole("button", { name: /Nossas marcas/ }).click();
+  await nav.getByRole("link", { name: /VDO Construtora/ }).click();
+  await expect(page).toHaveURL(/vdo-construtora$/);
+  await expect(page.getByRole("heading", { name: "VDO Construtora", level: 1 })).toBeVisible();
 });
 
 test("menu desktop: Nossas marcas abre a página do VDO Club com o acesso no fim", async ({ page }) => {

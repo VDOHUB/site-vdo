@@ -1,24 +1,26 @@
 import Link from "next/link";
-import { HERO_SLIDES, HERO_SLIDE_SECONDS } from "@/lib/media";
+import { HERO_SLIDE_SECONDS, SEED_HERO_SLIDES, type HeroSlide } from "@/lib/media";
+import { SITE } from "@/lib/site";
 import { HeroSlides } from "./HeroSlides";
 
 const TITLE = "Obra sem dor de cabeça.";
 
 /**
- * Topo da Home: slideshow em tela cheia (fotos das obras entregues, em fade infinito) com um
+ * Home inteira: slideshow em tela cheia (fotos das obras entregues, em fade infinito) com um
  * escurecimento sempre presente atrás do texto e uma camada de tom que alterna entre escuro e claro.
  */
-export function Hero() {
-  const first = HERO_SLIDES[0];
+export function Hero({ slides = SEED_HERO_SLIDES }: { slides?: HeroSlide[] }) {
+  const first = slides[0];
+  const single = slides.length === 1;
   return (
     <section className="hero" aria-labelledby="hero-title" style={{ ["--slide-s" as string]: `${HERO_SLIDE_SECONDS}s` }}>
       <div className="hero-media" aria-hidden="true">
         {/* 1º slide = LCP: no HTML, prioridade alta. Os outros chegam depois do load (HeroSlides). */}
-        <picture className="hero-slide is-first" style={{ animationDelay: "-1.2s" }}>
-          <source type="image/avif" srcSet={`${first.src}.avif`} />
-          <img src={`${first.src}.webp`} alt="" width={1600} height={1067} fetchPriority="high" decoding="async" />
+        <picture className="hero-slide is-first" style={single ? { animation: "none", opacity: 1 } : { animationDelay: "-1.2s" }}>
+          {first.avif && <source type="image/avif" srcSet={first.avif} />}
+          <img src={first.webp} alt="" width={1600} height={1067} fetchPriority="high" decoding="async" />
         </picture>
-        <HeroSlides />
+        {!single && <HeroSlides slides={slides.slice(1)} />}
       </div>
       <div className="hero-scrim" aria-hidden="true" />
       <div className="hero-tone" aria-hidden="true" />
@@ -39,14 +41,19 @@ export function Hero() {
           transparência e compromisso do primeiro tijolo à entrega.
         </p>
         <div className="hero-cta hero-in">
-          <Link className="btn pri" href="/catalogo">
-            Ver Catálogo de Obras <span aria-hidden="true">→</span>
+          <Link className="btn pri" href="/marcas/vdo-construtora">
+            Ver portfólio de obras <span aria-hidden="true">→</span>
           </Link>
           <Link className="btn ghost" href="/contato">
             Pedir orçamento
           </Link>
         </div>
       </div>
+      {(SITE.razaoSocial || SITE.cnpj) && (
+        <p className="hero-legal">
+          © {[SITE.razaoSocial, SITE.cnpj && `CNPJ ${SITE.cnpj}`].filter(Boolean).join(" · ")}
+        </p>
+      )}
     </section>
   );
 }

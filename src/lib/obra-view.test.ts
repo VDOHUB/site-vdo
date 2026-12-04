@@ -25,3 +25,40 @@ describe("imóvel", () => {
     }
   });
 });
+
+import { imovelFicha } from "./obra-view";
+
+describe("imovelFicha", () => {
+  const base = { local: "Anápolis, GO", area: null, quartos: null, vagas: null } as unknown as import("./types").Obra;
+
+  it("mostra só os campos preenchidos, na ordem do anúncio", () => {
+    const f = imovelFicha({
+      ...base,
+      tipo_imovel: "casa",
+      situacao: "em_construcao",
+      area_lote_m2: 300.5,
+      area: "180 m²",
+      quartos: 3,
+      suites: 1,
+      banheiros: 0,
+      bairro: "Jundiaí",
+    });
+    expect(f.map((x) => x.label)).toEqual([
+      "Tipo de imóvel",
+      "Situação",
+      "Tamanho do lote",
+      "Área construída",
+      "Quartos",
+      "Suítes",
+      "Banheiros",
+      "Bairro",
+      "Cidade / local",
+    ]);
+    expect(f.find((x) => x.label === "Tamanho do lote")!.value).toMatch(/^300,5 m²$/);
+    expect(f.find((x) => x.label === "Banheiros")!.value).toBe("0");
+  });
+
+  it("sem nenhum dado extra só sobra o local", () => {
+    expect(imovelFicha(base)).toEqual([{ label: "Cidade / local", value: "Anápolis, GO" }]);
+  });
+});

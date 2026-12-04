@@ -5,8 +5,14 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   async redirects() {
-    // /sobre virou /quem-somos (308 mantém o SEO).
-    return [{ source: "/sobre", destination: "/quem-somos", permanent: true }];
+    // Páginas antigas (308 mantém o SEO): portfólio e imóveis agora vivem nas páginas das marcas.
+    return [
+      { source: "/sobre", destination: "/quem-somos", permanent: true },
+      { source: "/catalogo", destination: "/marcas/vdo-construtora#obras-realizadas", permanent: true },
+      { source: "/andamento", destination: "/marcas/vdo-construtora#andamento", permanent: true },
+      { source: "/imoveis", destination: "/marcas/vdo-incorporadora#imoveis", permanent: true },
+      { source: "/projetos", destination: "/marcas/vdo-construtora", permanent: true },
+    ];
   },
   turbopack: {
     rules: {

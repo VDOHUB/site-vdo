@@ -56,15 +56,9 @@ describe("MARCAS", () => {
 
 describe("NAV", () => {
   it("tem a estrutura do menu", () => {
-    expect(NAV.map((n) => n.label)).toEqual(["Quem somos", "Nossas marcas", "Serviços", "Projetos e obras", "Contato"]);
-    const projetos = NAV.find((n) => n.kind === "group" && n.id === "projetos");
-    expect(projetos && projetos.kind === "group" && projetos.items.map((i) => i.href)).toEqual([
-      "/projetos",
-      "/catalogo",
-      "/andamento",
-      "/imoveis",
-    ]);
+    expect(NAV.map((n) => n.label)).toEqual(["Quem somos", "Nossas marcas", "Serviços", "Contato"]);
     const marcas = NAV.find((n) => n.kind === "group" && n.id === "marcas");
     expect(marcas && marcas.kind === "group" && marcas.items).toHaveLength(7);
+    expect(NAV.some((n) => n.kind === "group" && n.id === "projetos")).toBe(false);
   });
 });

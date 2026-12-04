@@ -1,7 +1,7 @@
 # Site Viver de Obra
 
 Site institucional da Viver de Obra Engenharia (Next.js 16, React 19, Tailwind 4, Supabase).
-Páginas públicas (Home, Quem somos, Nossas marcas e uma página por marca, Serviços, Projetos e obras com Catálogo, Em andamento e Imóveis à venda, Contato) e a área
+Páginas públicas (Home de uma tela só com o slideshow das obras, Quem somos com o vídeo institucional, Nossas marcas e uma página por marca, Serviços, Contato). O portfólio de obras fica em `/marcas/vdo-construtora`, e os imóveis à venda em `/marcas/vdo-incorporadora` (cada imóvel em `/imoveis/[slug]`); `/catalogo`, `/andamento`, `/imoveis` e `/projetos` redirecionam (308) e a área
 interna `/admin`.
 
 Para publicar o site, veja [docs/DEPLOY.md](docs/DEPLOY.md). Para aplicar a logo nos outros sistemas,

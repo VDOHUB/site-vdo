@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { ImoveisAVenda, ObrasEmAndamento, ObrasRealizadas } from "@/components/obras/Portfolio";
+import { ObraGridSkeleton } from "@/components/obras/ObraGridSkeleton";
 import { MarcaMark } from "@/components/marcas/MarcaMark";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { ecossistemaFrase, getMarca, MARCAS } from "@/lib/marcas";
@@ -82,6 +85,35 @@ export default async function Page({ params }: Props) {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {m.slug === "vdo-construtora" && (
+        <>
+          <section id="obras-realizadas" className="marca-sec" aria-labelledby="obras-realizadas-title">
+            <h2 id="obras-realizadas-title">Obras realizadas</h2>
+            <p className="muted-text">Catálogo de obras entregues. Filtre por tipo e abra para ver a galeria completa.</p>
+            <Suspense fallback={<ObraGridSkeleton />}>
+              <ObrasRealizadas />
+            </Suspense>
+          </section>
+          <section id="andamento" className="marca-sec" aria-labelledby="andamento-title">
+            <h2 id="andamento-title">Obras em andamento</h2>
+            <p className="muted-text">Obras em execução e o quanto cada uma já avançou.</p>
+            <Suspense fallback={<ObraGridSkeleton />}>
+              <ObrasEmAndamento />
+            </Suspense>
+          </section>
+        </>
+      )}
+
+      {m.slug === "vdo-incorporadora" && (
+        <section id="imoveis" className="marca-sec" aria-labelledby="imoveis-title">
+          <h2 id="imoveis-title">Imóveis à venda</h2>
+          <p className="muted-text">Cada imóvel tem a sua página, com fotos, ficha completa e contato direto por WhatsApp.</p>
+          <Suspense fallback={<ObraGridSkeleton />}>
+            <ImoveisAVenda />
+          </Suspense>
         </section>
       )}
 

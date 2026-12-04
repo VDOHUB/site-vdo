@@ -9,7 +9,20 @@ export const RECURSO_TIPOS = ["link", "download", "instrucoes"] as const;
 export type LeadStatus = (typeof LEAD_STATUS)[number];
 export type RecursoTipo = (typeof RECURSO_TIPOS)[number];
 
-export const OBRA_LIMITS = { titulo: 200, descricao: 5000, local: 200, preco: 60, area: 60 } as const;
+export const TIPOS_IMOVEL = ["casa", "sobrado", "apartamento", "cobertura", "terreno", "sala_comercial", "outro"] as const;
+export const SITUACOES_IMOVEL = ["em_planta", "em_construcao", "pronto"] as const;
+
+export const OBRA_LIMITS = {
+  titulo: 200,
+  descricao: 5000,
+  local: 200,
+  preco: 60,
+  area: 60,
+  bairro: 120,
+  andar_posicao: 60,
+  diferencial: 80,
+  diferenciais: 30,
+} as const;
 export const RECURSO_LIMITS = { titulo: 200, descricao: 1000, url: 2000 } as const;
 export const SLUG_MAX = 80;
 
@@ -66,7 +79,40 @@ function intField(v: unknown, min: number, max: number): number | null | undefin
 export type ObraInput = Pick<
   Obra,
   "titulo" | "tipo" | "status" | "local" | "descricao" | "preco" | "area" | "quartos" | "vagas" | "progresso" | "publicado"
->;
+> & {
+  tipo_imovel: (typeof TIPOS_IMOVEL)[number] | null;
+  area_lote_m2: number | null;
+  suites: number | null;
+  banheiros: number | null;
+  andar_posicao: string | null;
+  bairro: string | null;
+  situacao: (typeof SITUACOES_IMOVEL)[number] | null;
+  diferenciais: string[];
+};
+
+/** Decimal em m² (aceita vírgula): "" -> null; inválido -> undefined. */
+function decimalField(v: unknown, max: number): number | null | undefined {
+  const s = str(v).trim().replace(",", ".");
+  if (s === "") return null;
+  if (!/^\d{1,9}(\.\d{1,2})?$/.test(s)) return undefined;
+  const n = Number(s);
+  return n > 0 && n <= max ? n : undefined;
+}
+
+/** Uma linha por diferencial; remove vazios e repetidos. */
+export function parseDiferenciais(v: unknown): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const line of str(v).split(/\r?\n/)) {
+    const t = line.trim().replace(/^[-•*]\s*/, "");
+    const key = t.toLowerCase();
+    if (t && !seen.has(key)) {
+      seen.add(key);
+      out.push(t);
+    }
+  }
+  return out;
+}
 
 export type Validation<T> = { ok: true; data: T } | { ok: false; errors: Record<string, string> };
 
@@ -101,10 +147,39 @@ export function validateObraInput(raw: Record<string, unknown>): Validation<Obra
   const progresso = intField(raw.progresso, 0, 100);
   if (progresso === undefined) errors.progresso = "O progresso vai de 0 a 100.";
 
+  const tipoImovelRaw = str(raw.tipo_imovel);
+  const tipo_imovel = oneOf(TIPOS_IMOVEL, tipoImovelRaw);
+  if (tipoImovelRaw && !tipo_imovel) errors.tipo_imovel = "Escolha um tipo de imóvel válido.";
+  const situacaoRaw = str(raw.situacao);
+  const situacao = oneOf(SITUACOES_IMOVEL, situacaoRaw);
+  if (situacaoRaw && !situacao) errors.situacao = "Escolha uma situação válida.";
+  const area_lote_m2 = decimalField(raw.area_lote_m2, 10_000_000);
+  if (area_lote_m2 === undefined) errors.area_lote_m2 = "Informe a área do lote em m² (ex.: 300 ou 300,5).";
+  const suites = intField(raw.suites, 0, 99);
+  if (suites === undefined) errors.suites = "Informe um número inteiro de 0 a 99.";
+  const banheiros = intField(raw.banheiros, 0, 99);
+  if (banheiros === undefined) errors.banheiros = "Informe um número inteiro de 0 a 99.";
+  const andar_posicao = str(raw.andar_posicao).trim();
+  if (andar_posicao.length > OBRA_LIMITS.andar_posicao) errors.andar_posicao = tooLong("Andar / posição", OBRA_LIMITS.andar_posicao);
+  const bairro = str(raw.bairro).trim();
+  if (bairro.length > OBRA_LIMITS.bairro) errors.bairro = tooLong("O bairro", OBRA_LIMITS.bairro);
+  const diferenciais = parseDiferenciais(raw.diferenciais);
+  if (diferenciais.length > OBRA_LIMITS.diferenciais) errors.diferenciais = `Use no máximo ${OBRA_LIMITS.diferenciais} diferenciais.`;
+  else if (diferenciais.some((d) => d.length > OBRA_LIMITS.diferencial))
+    errors.diferenciais = `Cada diferencial pode ter no máximo ${OBRA_LIMITS.diferencial} caracteres.`;
+
   if (Object.keys(errors).length) return { ok: false, errors };
   return {
     ok: true,
     data: {
+      tipo_imovel: tipo_imovel ?? null,
+      situacao: situacao ?? null,
+      area_lote_m2: area_lote_m2 ?? null,
+      suites: suites ?? null,
+      banheiros: banheiros ?? null,
+      andar_posicao: andar_posicao || null,
+      bairro: bairro || null,
+      diferenciais,
       titulo,
       tipo: tipo!,
       status: status!,

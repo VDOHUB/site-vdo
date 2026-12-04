@@ -9,52 +9,52 @@ function collectErrors(page: Page): string[] {
   return errors;
 }
 
-test("Home carrega com hero em imagem, vídeo institucional, seções e sem erros no console", async ({ page }) => {
+test("Home é só o topo: hero com slideshow, sem vídeo, sem rodapé e sem seções abaixo", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Obra sem dor de cabeça." })).toBeVisible();
   await expect(page.locator(".hero video")).toHaveCount(0);
   await expect(page.locator(".hero-slide.is-first")).toHaveCount(1);
-  await expect(page.getByRole("heading", { level: 2, name: "Conheça a Viver de Obra." })).toBeVisible();
   await expect(page.locator("a.wa-fab")).toBeVisible();
-  for (const name of [
-    "Obras que falam por nós.",
-    "Nossas marcas.",
-    "Dois sócios. Uma equipe de obra inteira.",
-    "Vamos fazer obra sem dor de cabeça?",
-  ]) {
-    await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
-  }
+  await expect(page.locator("main.home section")).toHaveCount(1);
+  await expect(page.locator("footer.site-footer")).toBeHidden();
+  await expect(page.locator("video")).toHaveCount(0);
   // Deixa a animação do título começar antes de checar o console.
   await page.waitForTimeout(1500);
-  // Marcas: seis cards ligados às páginas próprias.
-  await expect(page.locator(".marcas-grid a.eco-card")).toHaveCount(6);
   expect(errors).toEqual([]);
 });
 
-test('"Ver Catálogo de Obras" leva para /catalogo', async ({ page }) => {
+for (const vp of [
+  { w: 1440, h: 900 },
+  { w: 1920, h: 1080 },
+  { w: 390, h: 844 },
+]) {
+  test(`Home cabe em uma tela em ${vp.w}x${vp.h} (sem rolagem vertical nem horizontal)`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.w, height: vp.h });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const m = await page.evaluate(() => ({
+      sh: document.documentElement.scrollHeight,
+      ih: window.innerHeight,
+      sw: document.documentElement.scrollWidth,
+      iw: document.documentElement.clientWidth,
+    }));
+    expect(m.sh).toBeLessThanOrEqual(m.ih + 2);
+    expect(m.sw).toBeLessThanOrEqual(m.iw);
+  });
+}
+
+test('"Ver portfólio de obras" leva para a página da VDO Construtora', async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Ver Catálogo de Obras" }).click();
-  await expect(page).toHaveURL(/\/catalogo$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Catálogo de Obras" })).toBeVisible();
+  await page.getByRole("link", { name: "Ver portfólio de obras" }).click();
+  await expect(page).toHaveURL(/\/marcas\/vdo-construtora$/);
+  await expect(page.getByRole("heading", { level: 1, name: "VDO Construtora" })).toBeVisible();
 });
 
-test("em 390px a Home não tem rolagem horizontal", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await page.mouse.wheel(0, 4000);
-  await page.waitForTimeout(300);
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
-});
-
-test("com reduced motion o vídeo institucional não toca sozinho e mostra o play", async ({ page }) => {
+test("quem somos: com reduced motion o vídeo institucional não toca sozinho e mostra o play", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Obra sem dor de cabeça." })).toBeVisible();
+  await page.goto("/quem-somos");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.locator(".vid-frame").scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
   await expect(page.locator("video")).toHaveCount(1);

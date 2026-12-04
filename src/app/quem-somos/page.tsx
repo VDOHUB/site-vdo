@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { VideoSection } from "@/components/home/VideoSection";
 import { sociosFoto } from "@/lib/media";
 import { aboutJsonLd, jsonLdScript } from "@/lib/seo";
 import { SOCIOS } from "@/lib/socios";
@@ -48,6 +49,8 @@ export default function Page() {
           </picture>
         </figure>
       </div>
+
+      <VideoSection />
 
       <section aria-labelledby="socios-title" style={{ marginTop: 72 }}>
         <p className="eyebrow">Sócios-administradores</p>

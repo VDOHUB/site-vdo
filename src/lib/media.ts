@@ -13,6 +13,8 @@ export const video: { sources: VideoSource[]; poster: string } = {
 /** Segundos de cada slide do topo (fade cruzado). */
 export const HERO_SLIDE_SECONDS = 6;
 
+export type HeroSlide = { avif: string | null; webp: string };
+
 /** Fotos do topo, alternando as duas obras (arquivos 1600w .avif/.webp em /public/obras). */
 export const HERO_SLIDES = [
   { src: "/obras/dunas-douradas/14-1600" },
@@ -32,3 +34,6 @@ export const sociosFoto = {
   webp: ["/sobre/socios-600.webp 600w", "/sobre/socios-1200.webp 1200w"],
   fallback: "/sobre/socios-1200.webp",
 };
+
+/** Slides de reserva (sem banco/fotos): as mesmas fotos de HERO_SLIDES, em avif + webp. */
+export const SEED_HERO_SLIDES: HeroSlide[] = HERO_SLIDES.map((s) => ({ avif: `${s.src}.avif`, webp: `${s.src}.webp` }));

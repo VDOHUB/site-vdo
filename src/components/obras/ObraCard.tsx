@@ -23,7 +23,7 @@ function details(obra: Obra): string | null {
 }
 
 /**
- * Card 4:5 de obra com inclinação 3D (React Bits TiltedCard). Leva para `/catalogo/<slug>`.
+ * Card 4:5 de obra com inclinação 3D (React Bits TiltedCard). Leva para `/catalogo/<slug>` (obras) ou `/imoveis/<slug>` (imóveis).
  * `fotos` é opcional: `listObras` não traz fotos; sem foto o card usa uma superfície neutra.
  */
 export function ObraCard({ obra, hideMeta = false }: { obra: Obra & { fotos?: Foto[] }; hideMeta?: boolean }) {
@@ -33,7 +33,7 @@ export function ObraCard({ obra, hideMeta = false }: { obra: Obra & { fotos?: Fo
   const sold = obra.status === "vendido";
 
   return (
-    <Link href={`/catalogo/${obra.slug}`} className={`obra-card${sold ? " is-sold" : ""}`}>
+    <Link href={`${sold || obra.status === "a_venda" ? "/imoveis" : "/catalogo"}/${obra.slug}`} className={`obra-card${sold ? " is-sold" : ""}`}>
       <TiltedCard
         containerHeight="100%"
         containerWidth="100%"

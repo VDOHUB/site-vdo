@@ -4,16 +4,15 @@ import { expect, test } from "@playwright/test";
 // Zero violações sérias/críticas (WCAG 2 A/AA) nas telas principais.
 const PAGES = [
   { name: "Home", path: "/" },
-  { name: "Home com movimento (vídeo ligado)", path: "/", motion: true },
-  { name: "Catálogo", path: "/catalogo" },
-  { name: "Imóveis", path: "/imoveis" },
+  { name: "Home com movimento (slideshow)", path: "/", motion: true },
+  { name: "Quem somos com movimento (vídeo ligado)", path: "/quem-somos", motion: true },
   { name: "Contato", path: "/contato" },
   { name: "Quem somos", path: "/quem-somos" },
   { name: "Marcas", path: "/marcas" },
   { name: "Marca VDO Club", path: "/marcas/vdo-club" },
   { name: "Marca VDO Incorporadora", path: "/marcas/vdo-incorporadora" },
   { name: "Serviços", path: "/servicos" },
-  { name: "Projetos e obras", path: "/projetos" },
+  { name: "Marca VDO Construtora", path: "/marcas/vdo-construtora" },
   { name: "Login do Adm", path: "/admin/login" },
 ];
 
