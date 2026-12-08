@@ -8,158 +8,194 @@ export type MarcaSlug =
   | "vdo-club"
   | "viver-de-obra-educacao";
 
-export type MarcaAccess = {
-  /** Texto do botão de acesso principal (fim da página da marca). */
+/** Faixa amarela no fim da página da marca: chamada + botão. */
+export type MarcaCta = {
+  title: string;
+  text: string;
   label: string;
   href: string;
   external: boolean;
-  /** Linha pequena sob o botão (domínio, canal). */
-  meta: string;
 };
 
 export type Marca = {
   slug: MarcaSlug;
   name: string;
-  /** Uma linha: finalidade da marca (cards, menu). */
+  /** Descrição curta dos cards da página Nossas marcas e da Home. */
   short: string;
-  /** Parágrafos "o que é". */
-  about: string[];
-  /** Itens "o que faz". */
-  does: string[];
-  /** Logo oficial, quando existe. Sem logo, usa-se a marca tipográfica (`wordmark`). */
-  logo: { src: string; width: number; height: number } | null;
+  /** Descrição curtíssima do menu suspenso. */
+  menuDesc: string;
+  /** Subtítulo logo abaixo do nome, na página da marca. */
+  lead: string;
+  /** "Sobre a marca". */
+  sobre: string;
+  /** "Áreas de atuação". */
+  areas: string[];
+  /** Logo oficial, quando existe. Sem logo, usa-se a marca tipográfica (`wordmark`) no mesmo quadro. */
+  logo: { src: string; width: number; height: number; fit: "cover" | "contain" } | null;
   wordmark: { top: string; bottom: string };
-  /** Ids de `SERVICOS` ligados a esta marca. */
+  /** Ids de `SERVICOS` ligados a esta marca (lista "Serviços relacionados"). */
   servicos: string[];
-  access: MarcaAccess;
+  cta: MarcaCta;
 };
 
 const CLUB_URL = process.env.NEXT_PUBLIC_VDOCLUB_URL || "https://vdoclub.viverdeobra.com/";
 
-const LOGO_VDO = { src: "/brand/logo-header.png", width: 253, height: 216 };
+const LOGO_VDO = { src: "/brand/logo-header-2x.png", width: 178, height: 153, fit: "contain" as const };
+
+const INSTAGRAM_CONSTRUTORA = "https://www.instagram.com/viverdeobraconstrutora/";
+const INSTAGRAM_INCORPORADORA = "https://www.instagram.com/vdoincorporadora/";
 
 /** Fonte única das marcas: menu, cards, páginas, rodapé, sitemap e rotas estáticas. */
 export const MARCAS: Marca[] = [
   {
     slug: "viver-de-obra",
     name: "Viver de Obra",
-    short: "Marca institucional e principal identificação do grupo.",
-    about: [
-      "A Viver de Obra é a marca institucional e a principal identificação do grupo. É por ela que a empresa se apresenta, atende e relaciona as demais marcas do ecossistema.",
-    ],
-    does: [
-      "Apresenta o grupo, seus sócios-administradores e as marcas relacionadas.",
-      "Concentra o atendimento e o contato com clientes e parceiros.",
-      "Atua em arquitetura, decoração e soluções para imóveis.",
+    short: "Marca institucional que conecta nossas diferentes áreas de atuação.",
+    menuDesc: "Nossa identidade institucional.",
+    lead: "A identidade que conecta nossas diferentes áreas de atuação.",
+    sobre:
+      "A Viver de Obra é a marca principal de um ecossistema de negócios e iniciativas voltadas ao setor da construção civil, que compartilham os mesmos valores e princípios de atuação.",
+    areas: [
+      "Construção e gestão de obras.",
+      "Incorporação imobiliária.",
+      "Espaços profissionais compartilhados.",
+      "Relacionamento e conexões profissionais.",
+      "Educação e capacitação técnica.",
     ],
     logo: LOGO_VDO,
     wordmark: { top: "Viver de Obra", bottom: "Institucional" },
-    servicos: ["arquitetura"],
-    access: { label: "Fale com a gente", href: "/contato", external: false, meta: "Contato" },
+    servicos: [],
+    cta: {
+      title: "Conecte-se com a Viver de Obra.",
+      text: "Conheça nossas soluções e fale com nossa equipe.",
+      label: "Fale com nossa equipe",
+      href: "/contato",
+      external: false,
+    },
   },
   {
     slug: "vdo-construtora",
     name: "VDO Construtora",
-    short: "Construção, reformas e execução de obras.",
-    about: [
-      "A VDO Construtora é a marca de construção, reformas e execução de obras do ecossistema Viver de Obra.",
-    ],
-    does: [
-      "Executa obras do projeto à entrega, com equipe de obra e acompanhamento de perto.",
-      "Faz reformas e acabamentos.",
-      "Mostra o portfólio: obras realizadas e obras em andamento, nesta mesma página.",
+    short: "Gestão e execução de obras de alto padrão, com atendimento exclusivo e acompanhamento técnico.",
+    menuDesc: "Gestão e execução de obras.",
+    lead: "Gestão e execução de obras de alto padrão.",
+    sobre:
+      "A VDO Construtora é uma construtora boutique especializada na execução de obras de alto padrão, que une planejamento, gestão e rigor técnico para oferecer qualidade e transparência em cada etapa da construção.",
+    areas: [
+      "Construção de obras residenciais e corporativas.",
+      "Reformas de alto padrão.",
+      "Planejamento e gestão de obras.",
+      "Acompanhamento técnico e controle de qualidade.",
     ],
     logo: LOGO_VDO,
     wordmark: { top: "VDO", bottom: "Construtora" },
     servicos: ["construcao", "reformas"],
-    access: {
-      label: "Ver o Instagram da VDO Construtora",
-      href: "https://www.instagram.com/viverdeobraconstrutora/",
+    cta: {
+      title: "Engenharia na prática.",
+      text: "Obras, conhecimento e os detalhes que definem o alto padrão.",
+      label: "Conheça nosso Instagram",
+      href: INSTAGRAM_CONSTRUTORA,
       external: true,
-      meta: "@viverdeobraconstrutora",
     },
   },
   {
     slug: "vdo-incorporadora",
     name: "VDO Incorporadora",
-    short: "Desenvolvimento e divulgação de empreendimentos imobiliários.",
-    about: [
-      "A VDO Incorporadora é a marca de desenvolvimento e divulgação de empreendimentos imobiliários do ecossistema Viver de Obra.",
-    ],
-    does: [
-      "Desenvolve empreendimentos imobiliários.",
-      "Divulga empreendimentos e imóveis disponíveis.",
-      "Apresenta, nesta página, os imóveis à venda, cada um com ficha completa e contato por WhatsApp.",
+    short: "Incorporação e desenvolvimento de empreendimentos imobiliários.",
+    menuDesc: "Idealização, estruturação e viabilização de empreendimentos imobiliários.",
+    lead: "Idealização, estruturação e viabilização de empreendimentos imobiliários.",
+    sobre:
+      "A VDO Incorporadora é a marca do ecossistema Viver de Obra dedicada ao desenvolvimento de empreendimentos imobiliários, unindo planejamento, estratégia e conhecimento técnico para transformar oportunidades em negócios imobiliários.",
+    areas: [
+      "Identificação de oportunidades imobiliárias.",
+      "Análise de viabilidade de empreendimentos.",
+      "Estruturação e incorporação imobiliária.",
+      "Desenvolvimento e comercialização de empreendimentos.",
     ],
     logo: null,
     wordmark: { top: "VDO", bottom: "Incorporadora" },
     servicos: ["incorporacao"],
-    access: {
-      label: "Ver o Instagram da VDO Incorporadora",
-      href: "https://www.instagram.com/vdoincorporadora/",
+    cta: {
+      title: "Conheça a VDO Incorporadora.",
+      text: "Acompanhe nossos empreendimentos e novidades.",
+      label: "Acompanhe no Instagram",
+      href: INSTAGRAM_INCORPORADORA,
       external: true,
-      meta: "@vdoincorporadora",
     },
   },
   {
     slug: "vdo-hub",
-    name: "VDO Hub",
-    short: "Sala comercial por assinatura, pronta para usar.",
-    about: [
-      "O VDO Hub é uma sala comercial por assinatura: um escritório pronto, com café, fechadura digital e área do cliente. Você assina e usa.",
+    name: "VDO HUB",
+    short: "Espaço profissional compartilhado, com estrutura pronta para receber seus atendimentos e reuniões.",
+    menuDesc: "Sala comercial por assinatura, pronta para usar.",
+    lead: "Seu espaço profissional, na medida da sua necessidade.",
+    sobre:
+      "O VDO HUB reúne sofisticação, conforto e funcionalidade em um ambiente pensado para profissionais que buscam uma estrutura de qualidade, sem a necessidade de manter um escritório próprio.",
+    areas: [
+      "Locação flexível de espaço profissional.",
+      "Atendimentos e reuniões privativas.",
+      "Planos de utilização por períodos.",
+      "Gestão digital de reservas e acessos.",
     ],
-    does: [
-      "Oferece salas comerciais por assinatura.",
-      "Entrega o escritório pronto, com café e fechadura digital.",
-      "Dá acesso à área do cliente para quem assina.",
-    ],
-    logo: { src: "/brand/logo-vdo-hub-wide.png", width: 360, height: 192 },
-    wordmark: { top: "VDO", bottom: "Hub" },
+    logo: { src: "/brand/logo-vdo-hub-wide.png", width: 360, height: 192, fit: "cover" },
+    wordmark: { top: "VDO", bottom: "HUB" },
     servicos: ["hub"],
-    access: { label: "Acessar o VDO Hub", href: "https://vdohub.viverdeobra.com", external: true, meta: "vdohub.viverdeobra.com" },
+    cta: {
+      title: "Um espaço à altura do seu trabalho.",
+      text: "Conforto, sofisticação e flexibilidade para sua rotina profissional.",
+      label: "Acessar o VDO HUB",
+      href: "https://vdohub.viverdeobra.com",
+      external: true,
+    },
   },
   {
     slug: "vdo-club",
-    name: "VDO Club",
-    short: "Clube de arquitetos e fornecedores selecionados.",
-    about: [
-      "O VDO Club é uma comunidade de arquitetos e fornecedores selecionados: uma rede com cadastro aprovado, avaliações e orçamentos entre quem projeta e quem fornece.",
+    name: "VDO CLUB",
+    short: "Relacionamento, networking e troca de experiências entre arquitetos e fornecedores do setor.",
+    menuDesc: "Clube de arquitetos e fornecedores selecionados.",
+    lead: "Uma comunidade de arquitetos e fornecedores selecionados.",
+    sobre:
+      "O VDO CLUB conecta arquitetos e fornecedores por meio de uma comunidade profissional que integra relacionamento, conhecimento, experiências presenciais e ferramentas digitais.",
+    areas: [
+      "Conexão entre arquitetos e fornecedores.",
+      "Eventos, encontros e oficinas.",
+      "Rede de fornecedores selecionados.",
+      "Plataforma de avaliações e solicitações de orçamento.",
     ],
-    does: [
-      "Reúne arquitetos e fornecedores com cadastro aprovado.",
-      "Permite avaliações e pedidos de orçamento dentro da rede.",
-      "Aproxima quem projeta de quem fornece.",
-    ],
-    logo: { src: "/brand/logo-vdo-club.png", width: 360, height: 192 },
-    wordmark: { top: "VDO", bottom: "Club" },
+    logo: { src: "/brand/logo-vdo-club.png", width: 360, height: 192, fit: "cover" },
+    wordmark: { top: "VDO", bottom: "CLUB" },
     servicos: ["eventos"],
-    access: {
-      label: "Acessar o VDO Club",
+    cta: {
+      title: "Conexões que geram oportunidades.",
+      text: "Conheça nossa comunidade e fortaleça sua rede profissional.",
+      label: "Acessar o VDO CLUB",
       href: CLUB_URL,
       external: true,
-      meta: CLUB_URL.replace(/^https?:\/\//, "").replace(/\/$/, ""),
     },
   },
   {
     slug: "viver-de-obra-educacao",
     name: "Viver de Obra Educação",
-    short: "Cursos, treinamentos, eventos e conteúdos técnicos.",
-    about: [
-      "A Viver de Obra Educação é a marca de cursos, treinamentos, eventos e conteúdos técnicos do ecossistema Viver de Obra.",
-      "Cursos, datas e formas de inscrição serão divulgados à medida que forem confirmados. Para saber mais, fale com a gente pelo WhatsApp.",
-    ],
-    does: [
-      "Reúne cursos e treinamentos ligados ao setor de obras.",
-      "Organiza eventos e conteúdos técnicos.",
+    short: "Conhecimento aplicado à construção civil por meio de cursos, treinamentos e conteúdos técnicos.",
+    menuDesc: "Cursos, treinamentos, eventos e conteúdos técnicos.",
+    lead: "Conhecimento técnico aliado à experiência prática.",
+    sobre:
+      "A Viver de Obra Educação conecta conhecimento técnico e experiência de mercado, promovendo o aprendizado e a evolução dos profissionais que atuam na construção civil.",
+    areas: [
+      "Cursos e capacitações profissionais.",
+      "Treinamentos voltados à prática construtiva.",
+      "Eventos e experiências de aprendizado.",
+      "Compartilhamento de conhecimento técnico.",
     ],
     logo: null,
     wordmark: { top: "Viver de Obra", bottom: "Educação" },
     servicos: ["educacao"],
-    access: {
-      label: "Falar no WhatsApp",
+    cta: {
+      title: "Conhecimento que constrói.",
+      text: "Conheça nossas iniciativas de educação e capacitação profissional.",
+      label: "Fale com nossa equipe",
       href: SITE.whatsappUrl("Olá! Quero saber mais sobre a Viver de Obra Educação."),
       external: true,
-      meta: "WhatsApp",
     },
   },
 ];
@@ -168,8 +204,11 @@ export function getMarca(slug: string): Marca | undefined {
   return MARCAS.find((m) => m.slug === slug);
 }
 
-/** Frase obrigatória em toda página de marca (relação e responsáveis, sem inventar pessoa jurídica). */
-export function ecossistemaFrase(m: Marca): string {
-  const empresa = SITE.razaoSocial ? `${SITE.razaoSocial}${SITE.cnpj ? ` (CNPJ ${SITE.cnpj})` : ""}, de ` : "";
-  return `${m.name} integra o ecossistema Viver de Obra, operado por ${empresa}Carlos Alberto Cordeiro de Oliveira e Caio Santos de Oliveira.`;
+/** Caixa "Identificação institucional" de toda página de marca (empresa e responsáveis). */
+export function identificacaoFrase(m: Marca): string {
+  const empresa = SITE.razaoSocial ? `${SITE.razaoSocial}.` : "empresa responsável.";
+  const admin = "administrada pelos engenheiros civis Carlos Alberto Cordeiro de Oliveira e Caio Santos de Oliveira.";
+  return m.slug === "viver-de-obra"
+    ? `${m.name} é a marca institucional da ${empresa}, ${admin}`
+    : `${m.name} integra o ecossistema Viver de Obra, vinculado à ${empresa}, ${admin}`;
 }

@@ -2,48 +2,45 @@ import type { MarcaSlug } from "./marcas";
 
 export type Servico = { id: string; titulo: string; texto: string; marca: MarcaSlug };
 
-/** Uma área por bloco, cada uma ligada à sua marca. Só o que a empresa descreveu; sem preços, prazos ou garantias. */
+/** Textos do cliente (PDF de ajustes). Uma área por bloco, cada uma ligada à sua marca. */
 export const SERVICOS: Servico[] = [
   {
     id: "construcao",
-    titulo: "Construção e execução de obras",
-    texto: "Execução de obras do projeto à entrega, com equipe de obra dedicada e acompanhamento em cada etapa.",
+    titulo: "Construção de alto padrão",
+    texto:
+      "Planejamento, gestão e execução de obras residenciais e corporativas, com rigor técnico e acompanhamento personalizado.",
     marca: "vdo-construtora",
   },
   {
     id: "reformas",
-    titulo: "Reformas e acabamentos",
-    texto: "Reformas e acabamentos para imóveis residenciais e comerciais, conduzidos pela equipe da VDO Construtora.",
+    titulo: "Reformas de alto padrão",
+    texto: "Gestão e execução de reformas residenciais e corporativas, com atenção aos detalhes e fidelidade ao projeto.",
     marca: "vdo-construtora",
   },
   {
     id: "incorporacao",
     titulo: "Incorporação e desenvolvimento imobiliário",
-    texto: "Desenvolvimento e divulgação de empreendimentos imobiliários, com os imóveis disponíveis reunidos no site.",
+    texto: "Idealização, estruturação e viabilização de empreendimentos imobiliários.",
     marca: "vdo-incorporadora",
   },
   {
-    id: "arquitetura",
-    titulo: "Arquitetura, decoração e soluções para imóveis",
-    texto: "Soluções para imóveis ligadas a arquitetura e decoração, apresentadas pela Viver de Obra.",
-    marca: "viver-de-obra",
-  },
-  {
-    id: "educacao",
-    titulo: "Cursos, treinamentos e conteúdos educacionais",
-    texto: "Cursos, treinamentos e conteúdos técnicos sobre obras. Cursos e datas são divulgados quando confirmados.",
-    marca: "viver-de-obra-educacao",
+    id: "hub",
+    titulo: "Locação flexível de espaço profissional",
+    texto:
+      "Ambiente equipado para atendimentos e reuniões, com conforto, sofisticação e planos flexíveis de utilização.",
+    marca: "vdo-hub",
   },
   {
     id: "eventos",
-    titulo: "Eventos, encontros e atividades de relacionamento",
-    texto: "Encontros e atividades que aproximam arquitetos e fornecedores, dentro da comunidade VDO Club.",
+    titulo: "Eventos, networking e relacionamento profissional",
+    texto: "Conexões entre arquitetos e fornecedores por meio de eventos, oficinas e experiências profissionais.",
     marca: "vdo-club",
   },
   {
-    id: "hub",
-    titulo: "Sala comercial por assinatura",
-    texto: "Escritório pronto, com café, fechadura digital e área do cliente. Você assina e usa.",
-    marca: "vdo-hub",
+    id: "educacao",
+    titulo: "Cursos e capacitação profissional",
+    texto:
+      "Cursos, treinamentos e conteúdos técnicos que aproximam o conhecimento da prática na construção civil.",
+    marca: "viver-de-obra-educacao",
   },
 ];

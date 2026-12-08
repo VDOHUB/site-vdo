@@ -5,7 +5,7 @@ import { SITE } from "@/lib/site";
 export const metadata = {
   title: "Contato",
   description:
-    "Peça seu orçamento à Viver de Obra: formulário, WhatsApp e endereço em Anápolis, GO. Atendimento de segunda a sábado, das 8h às 18h.",
+    "Peça seu orçamento à Viver de Obra: formulário, WhatsApp e endereço em Anápolis, GO. Atendimento de segunda a sexta, das 8h às 17h.",
 };
 
 export default function Page() {

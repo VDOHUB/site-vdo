@@ -1,13 +1,21 @@
 export type Socio = {
   nome: string;
-  /** Função na empresa. Só aparece na página quando preenchida (a definir com o cliente). */
-  funcao?: string;
-  /** Breve descrição da experiência e atuação. Só aparece quando preenchida. */
-  bio?: string;
+  /** Formação e cargo, em destaque. */
+  funcao: string;
+  /** Área de atuação na empresa. */
+  atuacao: string;
 };
 
-/** Ambos integram a administração da empresa (informação do cliente). Funções confirmadas pelo cliente; bios ainda não fornecidas. */
+/** Dados do cliente (PDF de ajustes). Os dois são engenheiros civis e sócios-administradores. */
 export const SOCIOS: Socio[] = [
-  { nome: "Carlos Alberto Cordeiro de Oliveira", funcao: "Sócio-administrador · Área comercial" },
-  { nome: "Caio Santos de Oliveira", funcao: "Sócio-administrador · Execução de obras" },
+  {
+    nome: "Carlos Alberto Cordeiro de Oliveira",
+    funcao: "Engenheiro Civil · Sócio-administrador",
+    atuacao: "Gestão comercial",
+  },
+  {
+    nome: "Caio Santos de Oliveira",
+    funcao: "Engenheiro Civil · Sócio-administrador",
+    atuacao: "Gestão e execução de obras",
+  },
 ];

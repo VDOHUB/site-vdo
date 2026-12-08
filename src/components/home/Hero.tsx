@@ -3,7 +3,7 @@ import { HERO_SLIDE_SECONDS, SEED_HERO_SLIDES, type HeroSlide } from "@/lib/medi
 import { SITE } from "@/lib/site";
 import { HeroSlides } from "./HeroSlides";
 
-const TITLE = "Obra sem dor de cabeça.";
+const TITLE = "Alto padrão além do que se vê.";
 
 /**
  * Home inteira: slideshow em tela cheia (fotos das obras entregues, em fade infinito) com um
@@ -37,15 +37,15 @@ export function Hero({ slides = SEED_HERO_SLIDES }: { slides?: HeroSlide[] }) {
           ))}
         </h1>
         <p className="hero-lead hero-in">
-          Execução de obras com segurança, prazo combinado e acompanhamento de perto. Honestidade,
-          transparência e compromisso do primeiro tijolo à entrega.
+          A qualidade de uma obra começa muito antes do acabamento. Trabalhamos com planejamento, controle técnico e
+          cuidado em cada etapa, do que fica escondido ao que torna cada projeto único.
         </p>
         <div className="hero-cta hero-in">
           <Link className="btn pri" href="/marcas/vdo-construtora">
-            Ver portfólio de obras <span aria-hidden="true">→</span>
+            Conheça nossas obras <span aria-hidden="true">→</span>
           </Link>
           <Link className="btn ghost" href="/contato">
-            Pedir orçamento
+            Fale com a nossa equipe
           </Link>
         </div>
       </div>

@@ -1,4 +1,3 @@
-import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { CatalogoGrid } from "@/components/obras/CatalogoGrid";
 import { ImovelCard } from "@/components/obras/ImovelCard";
 import { ObraCard } from "@/components/obras/ObraCard";
@@ -18,8 +17,8 @@ export async function ObrasEmAndamento() {
     return (
       <div className="empty-panel">
         <div>
-          <b>Nenhuma obra em andamento publicada agora.</b>
-          <p>O dia a dia dos canteiros sai primeiro no Instagram. Quando uma obra entrar aqui, você acompanha o avanço dela.</p>
+          <b>A engenharia acontece todos os dias.</b>
+          <p>Acompanhe a rotina dos nossos canteiros, os processos construtivos e os detalhes da execução em nosso Instagram.</p>
         </div>
         <a className="btn" href={SITE.social.instagram} target="_blank" rel="noopener noreferrer">
           Ver no Instagram <span aria-hidden="true">↗</span>
@@ -43,8 +42,8 @@ export async function ImoveisAVenda() {
     return (
       <div className="empty-panel">
         <div>
-          <b>Nenhum imóvel à venda no momento.</b>
-          <p>Novos imóveis entram aqui assim que ficam disponíveis. Fale com a gente para saber em primeira mão.</p>
+          <b>Acompanhe nossos próximos empreendimentos.</b>
+          <p>No momento, não temos unidades disponíveis. Fale com nossa equipe para saber mais.</p>
         </div>
         <a
           className="btn pri"
@@ -52,7 +51,7 @@ export async function ImoveisAVenda() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          <WhatsAppIcon className="wa-ico" /> Falar no WhatsApp <span aria-hidden="true">↗</span>
+          Fale com nossa equipe <span aria-hidden="true">↗</span>
         </a>
       </div>
     );

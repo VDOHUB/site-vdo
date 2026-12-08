@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { ComoAtuamos, Diferenciais, Estrutura, Experiencias } from "@/components/marcas/MarcaExtras";
+import { MarcaMark } from "@/components/marcas/MarcaMark";
 import { ImoveisAVenda, ObrasEmAndamento, ObrasRealizadas } from "@/components/obras/Portfolio";
 import { ObraGridSkeleton } from "@/components/obras/ObraGridSkeleton";
-import { MarcaMark } from "@/components/marcas/MarcaMark";
-import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
-import { ecossistemaFrase, getMarca, MARCAS } from "@/lib/marcas";
+import { getMarca, identificacaoFrase, MARCAS } from "@/lib/marcas";
 import { jsonLdScript, marcaJsonLd } from "@/lib/seo";
 import { SERVICOS } from "@/lib/servicos";
+import { SITE } from "@/lib/site";
 
 // Conteúdo 100% estático; slug desconhecido cai em notFound() (404). `instant = false` deixa a rota bloquear no servidor.
 export const instant = false;
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!m) return { title: "Marca não encontrada", robots: { index: false } };
   return {
     title: m.name,
-    description: `${m.short} ${m.name} integra o ecossistema Viver de Obra.`,
+    description: `${m.lead} ${m.name} integra o ecossistema Viver de Obra.`,
     alternates: { canonical: `/marcas/${m.slug}` },
   };
 }
@@ -35,7 +36,7 @@ export default async function Page({ params }: Props) {
   const m = getMarca(slug);
   if (!m) notFound();
   const servicos = SERVICOS.filter((s) => m.servicos.includes(s.id));
-  const isWa = m.access.href.includes("whatsapp.com");
+  const isWa = m.cta.href.includes("whatsapp.com");
 
   return (
     <main className="wrap page marca-page">
@@ -48,58 +49,75 @@ export default async function Page({ params }: Props) {
         <div>
           <p className="eyebrow">Ecossistema Viver de Obra</p>
           <h1>{m.name}</h1>
-          <p className="marca-lead">{m.short}</p>
+          <p className="marca-lead">{m.lead}</p>
         </div>
       </header>
 
       <div className="marca-cols">
-        <section aria-labelledby="o-que-e">
-          <h2 id="o-que-e">O que é</h2>
-          {m.about.map((p) => (
-            <p key={p} className="muted-text">
-              {p}
-            </p>
-          ))}
+        <section aria-labelledby="sobre-marca">
+          <h2 id="sobre-marca">Sobre a marca</h2>
+          <p className="muted-text">{m.sobre}</p>
         </section>
-        <section aria-labelledby="o-que-faz">
-          <h2 id="o-que-faz">O que faz</h2>
+        <section aria-labelledby="areas-atuacao">
+          <h2 id="areas-atuacao">Áreas de atuação</h2>
           <ul className="marca-list">
-            {m.does.map((d) => (
+            {m.areas.map((d) => (
               <li key={d}>{d}</li>
             ))}
           </ul>
         </section>
       </div>
 
-      <p className="marca-eco">{ecossistemaFrase(m)}</p>
+      <aside className="marca-eco" aria-labelledby="ident-title">
+        <p id="ident-title" className="marca-eco-tit">
+          Identificação institucional
+        </p>
+        <p>{identificacaoFrase(m)}</p>
+        {SITE.cnpj && <p className="marca-eco-cnpj">CNPJ: {SITE.cnpj}</p>}
+      </aside>
 
-      {servicos.length > 0 && (
-        <section aria-labelledby="rel-servicos" style={{ marginTop: 40 }}>
-          <h2 id="rel-servicos">Serviços relacionados</h2>
-          <ul className="marca-links">
-            {servicos.map((s) => (
-              <li key={s.id}>
-                <Link href={`/servicos#${s.id}`}>
-                  {s.titulo} <span aria-hidden="true">→</span>
+      <section aria-labelledby="rel-servicos" style={{ marginTop: 40 }}>
+        {m.slug === "viver-de-obra" ? (
+          <>
+            <h2 id="rel-servicos">Conheça nossos serviços</h2>
+            <ul className="marca-links">
+              <li>
+                <Link href="/servicos">
+                  Todas as áreas de atuação <span aria-hidden="true">→</span>
                 </Link>
               </li>
-            ))}
-          </ul>
-        </section>
-      )}
+            </ul>
+          </>
+        ) : (
+          <>
+            <h2 id="rel-servicos">Serviços relacionados</h2>
+            <ul className="marca-links">
+              {servicos.map((s) => (
+                <li key={s.id}>
+                  <Link href={`/servicos#${s.id}`}>
+                    {s.titulo} <span aria-hidden="true">→</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
 
       {m.slug === "vdo-construtora" && (
         <>
+          <Diferenciais />
           <section id="obras-realizadas" className="marca-sec" aria-labelledby="obras-realizadas-title">
-            <h2 id="obras-realizadas-title">Obras realizadas</h2>
-            <p className="muted-text">Catálogo de obras entregues. Filtre por tipo e abra para ver a galeria completa.</p>
+            <p className="eyebrow">Nosso portfólio</p>
+            <h2 id="obras-realizadas-title">A qualidade da nossa execução.</h2>
+            <p className="muted-text">Obras que refletem nosso compromisso com a engenharia, a precisão e a atenção aos detalhes.</p>
             <Suspense fallback={<ObraGridSkeleton />}>
               <ObrasRealizadas />
             </Suspense>
           </section>
           <section id="andamento" className="marca-sec" aria-labelledby="andamento-title">
             <h2 id="andamento-title">Obras em andamento</h2>
-            <p className="muted-text">Obras em execução e o quanto cada uma já avançou.</p>
+            <p className="muted-text">Acompanhe a evolução das nossas obras.</p>
             <Suspense fallback={<ObraGridSkeleton />}>
               <ObrasEmAndamento />
             </Suspense>
@@ -108,31 +126,35 @@ export default async function Page({ params }: Props) {
       )}
 
       {m.slug === "vdo-incorporadora" && (
-        <section id="imoveis" className="marca-sec" aria-labelledby="imoveis-title">
-          <h2 id="imoveis-title">Imóveis à venda</h2>
-          <p className="muted-text">Cada imóvel tem a sua página, com fotos, ficha completa e contato direto por WhatsApp.</p>
-          <Suspense fallback={<ObraGridSkeleton />}>
-            <ImoveisAVenda />
-          </Suspense>
-        </section>
+        <>
+          <ComoAtuamos />
+          <section id="imoveis" className="marca-sec" aria-labelledby="imoveis-title">
+            <h2 id="imoveis-title">Imóveis à venda</h2>
+            <p className="muted-text">Conheça nossos imóveis disponíveis para aquisição.</p>
+            <Suspense fallback={<ObraGridSkeleton />}>
+              <ImoveisAVenda />
+            </Suspense>
+          </section>
+        </>
       )}
 
-      <section className="cta-box marca-access" aria-labelledby="acesso-title">
+      {m.slug === "vdo-hub" && <Estrutura />}
+      {m.slug === "vdo-club" && <Experiencias />}
+
+      <section className="cta-bar marca-access" aria-labelledby="acesso-title">
         <div>
-          <h2 id="acesso-title">Acesse {m.name}</h2>
-          <p>{m.access.meta}</p>
+          <h2 id="acesso-title">{m.cta.title}</h2>
+          <p>{m.cta.text}</p>
         </div>
-        <div className="cta-actions">
-          {m.access.external ? (
-            <a className="btn ink" href={m.access.href} target="_blank" rel="noopener noreferrer">
-              {isWa && <WhatsAppIcon className="wa-ico" />} {m.access.label} <span aria-hidden="true">↗</span>
-            </a>
-          ) : (
-            <Link className="btn ink" href={m.access.href}>
-              {m.access.label} <span aria-hidden="true">→</span>
-            </Link>
-          )}
-        </div>
+        {m.cta.external ? (
+          <a className="btn ink" href={m.cta.href} target="_blank" rel="noopener noreferrer">
+            {m.cta.label} <span aria-hidden="true">{isWa ? "→" : "↗"}</span>
+          </a>
+        ) : (
+          <Link className="btn ink" href={m.cta.href}>
+            {m.cta.label} <span aria-hidden="true">→</span>
+          </Link>
+        )}
       </section>
     </main>
   );

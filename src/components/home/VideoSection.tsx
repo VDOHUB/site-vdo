@@ -151,8 +151,12 @@ export function VideoSection() {
       <div className="wrap">
         <div className="shead">
           <div>
-            <p className="eyebrow">Institucional</p>
-            <h2 id="video-title">Conheça a Viver de Obra.</h2>
+            <p className="eyebrow">Nossa metodologia</p>
+            <h2 id="video-title">Uma experiência que vai além da obra.</h2>
+            <p className="vid-lead">
+              Conheça nossa forma de trabalhar, do planejamento ao pós-venda, e descubra, pela experiência de nossos
+              clientes, o que significa construir com a Viver de Obra.
+            </p>
           </div>
         </div>
         <div className="vid-frame" ref={wrapRef}>

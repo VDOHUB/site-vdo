@@ -4,9 +4,8 @@ import { MARCAS } from "@/lib/marcas";
 import { SITE } from "@/lib/site";
 
 export function Footer() {
-  const social = [
+  const redes = [
     { label: "Instagram", href: SITE.social.instagram },
-    { label: "Nossa localização", href: SITE.social.google },
     { label: "Facebook", href: SITE.social.facebook },
   ].filter((s): s is { label: string; href: string } => Boolean(s.href));
 
@@ -46,9 +45,13 @@ export function Footer() {
         </div>
         <div>
           <h4>Redes</h4>
-          {social.map((s) => (
+          {redes.map((s) => (
             <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a>
           ))}
+        </div>
+        <div>
+          <h4>Localização</h4>
+          <a href={SITE.social.google} target="_blank" rel="noopener noreferrer">Nossa localização</a>
         </div>
       </div>
       <div className="copy">

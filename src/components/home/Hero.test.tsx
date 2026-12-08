@@ -17,13 +17,13 @@ describe("Hero", () => {
 
   it("expõe o h1 com o texto completo de forma acessível", () => {
     render(<Hero />);
-    expect(screen.getByRole("heading", { level: 1, name: "Obra sem dor de cabeça." })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Alto padrão além do que se vê." })).toBeTruthy();
   });
 
   it("tem as chamadas para o portfólio e orçamento", () => {
     render(<Hero />);
-    expect(screen.getByRole("link", { name: /Ver portfólio de obras/ }).getAttribute("href")).toBe("/marcas/vdo-construtora");
-    expect(screen.getByRole("link", { name: /Pedir orçamento/ }).getAttribute("href")).toBe("/contato");
+    expect(screen.getByRole("link", { name: /Conheça nossas obras/ }).getAttribute("href")).toBe("/marcas/vdo-construtora");
+    expect(screen.getByRole("link", { name: /Fale com a nossa equipe/ }).getAttribute("href")).toBe("/contato");
   });
 
   it("usa as fotos recebidas (uploads do Adm só em webp) e fica estático com uma só foto", () => {

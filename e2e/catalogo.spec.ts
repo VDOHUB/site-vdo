@@ -3,24 +3,24 @@ import { test, expect } from "@playwright/test";
 test("/marcas/vdo-construtora mostra o portfólio: obras realizadas (chips, vazio) e em andamento", async ({ page }) => {
   await page.goto("/marcas/vdo-construtora");
   await expect(page.getByRole("heading", { level: 1, name: "VDO Construtora" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Obras realizadas" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "A qualidade da nossa execução." })).toBeVisible();
   await expect(page.getByRole("button", { name: "Todas" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("button", { name: "Residencial" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Corporativo" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Residenciais" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Comerciais" })).toBeVisible();
   await expect(page.getByText("O catálogo está ganhando obras novas.")).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Obras em andamento" })).toBeVisible();
-  await expect(page.getByText("Nenhuma obra em andamento publicada agora.")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Instagram da VDO Construtora/ })).toBeVisible();
+  await expect(page.getByText("A engenharia acontece todos os dias.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Ver no Instagram/ })).toBeVisible();
 });
 
 test("chips do portfólio funcionam pelo teclado", async ({ page }) => {
   await page.goto("/marcas/vdo-construtora");
-  const res = page.getByRole("button", { name: "Residencial" });
+  const res = page.getByRole("button", { name: "Residenciais" });
   await res.focus();
   await page.keyboard.press("Enter");
   await expect(res).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: "Todas" })).toHaveAttribute("aria-pressed", "false");
-  const corp = page.getByRole("button", { name: "Corporativo" });
+  const corp = page.getByRole("button", { name: "Comerciais" });
   await corp.focus();
   await page.keyboard.press("Space");
   await expect(corp).toHaveAttribute("aria-pressed", "true");
@@ -29,8 +29,8 @@ test("chips do portfólio funcionam pelo teclado", async ({ page }) => {
 test("/marcas/vdo-incorporadora mostra imóveis (estado vazio) acima do acesso", async ({ page }) => {
   await page.goto("/marcas/vdo-incorporadora");
   await expect(page.getByRole("heading", { level: 2, name: "Imóveis à venda" })).toBeVisible();
-  await expect(page.getByText("Nenhum imóvel à venda no momento.")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Instagram da VDO Incorporadora/ })).toBeVisible();
+  await expect(page.getByText("Acompanhe nossos próximos empreendimentos.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Fale com nossa equipe/ }).first()).toBeVisible();
 });
 
 test("URLs antigas redirecionam para as páginas das marcas", async ({ page }) => {

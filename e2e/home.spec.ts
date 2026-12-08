@@ -12,7 +12,7 @@ function collectErrors(page: Page): string[] {
 test("Home é só o topo: hero com slideshow, sem vídeo, sem rodapé e sem seções abaixo", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Obra sem dor de cabeça." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Alto padrão além do que se vê." })).toBeVisible();
   await expect(page.locator(".hero video")).toHaveCount(0);
   await expect(page.locator(".hero-slide.is-first")).toHaveCount(1);
   await expect(page.locator("a.wa-fab")).toBeVisible();
@@ -44,9 +44,9 @@ for (const vp of [
   });
 }
 
-test('"Ver portfólio de obras" leva para a página da VDO Construtora', async ({ page }) => {
+test('"Conheça nossas obras" leva para a página da VDO Construtora', async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Ver portfólio de obras" }).click();
+  await page.getByRole("link", { name: "Conheça nossas obras" }).click();
   await expect(page).toHaveURL(/\/marcas\/vdo-construtora$/);
   await expect(page.getByRole("heading", { level: 1, name: "VDO Construtora" })).toBeVisible();
 });

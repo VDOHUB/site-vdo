@@ -8,11 +8,11 @@ import type { Foto, Obra } from "@/lib/types";
 type Filtro = "todas" | Obra["tipo"];
 const CHIPS: { value: Filtro; label: string }[] = [
   { value: "todas", label: "Todas" },
-  { value: "residencial", label: "Residencial" },
-  { value: "corporativo", label: "Corporativo" },
+  { value: "residencial", label: "Residenciais" },
+  { value: "corporativo", label: "Comerciais" },
 ];
 
-/** Filtro Todas/Residencial/Corporativo feito no cliente sobre a lista já buscada. */
+/** Filtro Todas/Residenciais/Comerciais feito no cliente sobre a lista já buscada. */
 export function CatalogoGrid({ obras }: { obras: (Obra & { fotos: Foto[] })[] }) {
   const [filtro, setFiltro] = useState<Filtro>("todas");
   const visiveis = filtro === "todas" ? obras : obras.filter((o) => o.tipo === filtro);

@@ -1,9 +1,9 @@
 /** Horário de atendimento: fonte única para o texto exibido e para o JSON-LD. */
 export const OPENING = {
-  days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
   opens: "08:00",
-  closes: "18:00",
-  label: "Seg a Sáb, 8h às 18h",
+  closes: "17:00",
+  label: "Seg a Sex, 8h às 17h",
 } as const;
 
 const PHONE = "5562992445881";
@@ -16,7 +16,7 @@ export const SITE = {
   cnpj: "44.735.677/0001-43" as string | null,
   email: null as string | null,
   description:
-    "Construtora boutique em Anápolis, Goiás. Obra sem dor de cabeça: execução com segurança, prazo combinado e acompanhamento de perto.",
+    "Construtora boutique em Anápolis, Goiás. Alto padrão além do que se vê: planejamento, controle técnico e cuidado em cada etapa.",
   whatsapp: "(62) 99244-5881",
   whatsappUrl(msg?: string): string {
     const base = `https://api.whatsapp.com/send?phone=${PHONE}`;

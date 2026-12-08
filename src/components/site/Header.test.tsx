@@ -18,7 +18,7 @@ describe("Header: dropdowns", () => {
     fireEvent.click(btn);
     expect(btn.getAttribute("aria-expanded")).toBe("true");
     expect(document.getElementById(btn.getAttribute("aria-controls")!)).not.toBeNull();
-    expect(screen.getByRole("link", { name: /VDO Club/ }).getAttribute("href")).toBe("/marcas/vdo-club");
+    expect(screen.getByRole("link", { name: /VDO CLUB/ }).getAttribute("href")).toBe("/marcas/vdo-club");
     fireEvent.keyDown(document, { key: "Escape" });
     expect(btn.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(btn);

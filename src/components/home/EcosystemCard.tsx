@@ -37,11 +37,12 @@ export function EcosystemCard({ title, text, href, mark, meta, action = "Abrir" 
         <div className="eco-card-mark">{mark}</div>
         <h3>{title}</h3>
         <p>{text}</p>
-        <div className="eco-card-go">
+        <div className={`eco-card-go${action ? "" : " simple"}`}>
           <span>{meta ?? title}</span>
           {href && (
             <span className="eco-card-action">
-              {action} <span aria-hidden="true">{external ? "↗" : "→"}</span>
+              {action && `${action} `}
+              <span aria-hidden="true">{external ? "↗" : "→"}</span>
             </span>
           )}
         </div>

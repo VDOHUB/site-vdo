@@ -6,7 +6,7 @@ import { jsonLdScript, marcasListJsonLd } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Nossas marcas",
   description:
-    "As marcas do ecossistema Viver de Obra: Viver de Obra, VDO Construtora, VDO Incorporadora, VDO Hub, VDO Club e Viver de Obra Educação. Veja o que cada uma faz.",
+    "Diferentes áreas de atuação, conectadas pela mesma essência: Viver de Obra, VDO Construtora, VDO Incorporadora, VDO HUB, VDO CLUB e Viver de Obra Educação.",
   alternates: { canonical: "/marcas" },
 };
 
@@ -18,9 +18,8 @@ export default function Page() {
         <p className="eyebrow">Ecossistema Viver de Obra</p>
         <h1>Nossas marcas</h1>
         <p>
-          Todas as marcas abaixo fazem parte do ecossistema Viver de Obra e são operadas por Carlos Alberto
-          Cordeiro de Oliveira e Caio Santos de Oliveira. Cada uma tem a sua finalidade; abra a página da marca para
-          ver o que ela faz e como acessar.
+          Diferentes áreas de atuação, conectadas pela mesma essência. Conheça as marcas, os serviços e as soluções
+          que integram o ecossistema Viver de Obra.
         </p>
       </header>
       <div className="marcas-grid">

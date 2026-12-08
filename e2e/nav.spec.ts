@@ -16,7 +16,7 @@ test("menu mobile: accordion de Nossas marcas navega para a VDO Construtora", as
   await expect(page.getByRole("heading", { name: "VDO Construtora", level: 1 })).toBeVisible();
 });
 
-test("menu desktop: Nossas marcas abre a página do VDO Club com o acesso no fim", async ({ page }) => {
+test("menu desktop: Nossas marcas abre a página do VDO CLUB com o acesso no fim", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Principal" });
@@ -28,11 +28,11 @@ test("menu desktop: Nossas marcas abre a página do VDO Club com o acesso no fim
   await page.keyboard.press("Escape");
   await expect(btn).toHaveAttribute("aria-expanded", "false");
   await btn.click();
-  await nav.getByRole("link", { name: /VDO Club/ }).click();
+  await nav.getByRole("link", { name: /VDO CLUB/ }).click();
   await expect(page).toHaveURL(/\/marcas\/vdo-club$/);
-  await expect(page.getByRole("heading", { name: "VDO Club", level: 1 })).toBeVisible();
-  await expect(page.getByText(/integra o ecossistema Viver de Obra, operado por Viver de Obra Construções Ltda \(CNPJ 44\.735\.677\/0001-43\), de Carlos Alberto Cordeiro de Oliveira e Caio Santos de Oliveira/)).toBeVisible();
-  await expect(page.getByRole("link", { name: /Acessar o VDO Club/ })).toHaveAttribute("href", /vdoclub/);
+  await expect(page.getByRole("heading", { name: "VDO CLUB", level: 1 })).toBeVisible();
+  await expect(page.getByText(/integra o ecossistema Viver de Obra, vinculado à Viver de Obra Construções Ltda.*Carlos Alberto Cordeiro de Oliveira e Caio Santos de Oliveira/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /Acessar o VDO CLUB/ })).toHaveAttribute("href", /vdoclub/);
 });
 
 test("marca inexistente devolve 404", async ({ page }) => {

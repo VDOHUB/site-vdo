@@ -62,7 +62,7 @@ test("/sobre redireciona para /quem-somos", async ({ page }) => {
 
 test("quem somos mostra nomes completos, valores e link para as marcas", async ({ page }) => {
   await page.goto("/quem-somos");
-  await expect(page.getByRole("heading", { name: "Engenharia que cuida do cliente do começo ao fim.", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nossa essência está na forma de construir.", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Carlos Alberto Cordeiro de Oliveira" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Caio Santos de Oliveira" })).toBeVisible();
   for (const t of ["Honestidade", "Transparência", "Compromisso"]) {

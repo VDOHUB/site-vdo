@@ -6,7 +6,7 @@ import { SERVICOS } from "@/lib/servicos";
 export const metadata: Metadata = {
   title: "Serviços",
   description:
-    "Serviços do ecossistema Viver de Obra, cada um ligado à sua marca: obras, reformas, incorporação, arquitetura, educação, eventos e sala comercial por assinatura.",
+    "Conheça os serviços e soluções oferecidos pelas marcas do ecossistema Viver de Obra: construção e reformas de alto padrão, incorporação, locação de espaço profissional, eventos e capacitação.",
   alternates: { canonical: "/servicos" },
 };
 
@@ -16,7 +16,7 @@ export default function Page() {
       <header className="page-head">
         <p className="eyebrow">O que fazemos</p>
         <h1>Serviços</h1>
-        <p>Cada área abaixo está ligada à marca que a executa. Abra a marca para saber mais.</p>
+        <p>Conheça os serviços e soluções oferecidos pelas marcas do ecossistema Viver de Obra.</p>
       </header>
       <ul className="servicos-list">
         {SERVICOS.map((s) => {
@@ -28,7 +28,7 @@ export default function Page() {
                 <p>{s.texto}</p>
               </div>
               <Link className="servico-marca" href={`/marcas/${marca.slug}`}>
-                <small>Marca</small>
+                <small>Conheça a marca</small>
                 <b>{marca.name}</b>
                 <span aria-hidden="true">→</span>
               </Link>
@@ -36,14 +36,14 @@ export default function Page() {
           );
         })}
       </ul>
-      <div className="cta-box" style={{ marginTop: 56 }}>
+      <div className="cta-bar" style={{ marginTop: 56 }}>
         <div>
-          <h2>Quer conversar sobre um projeto?</h2>
-          <p>Conte o que você precisa e retornamos o contato.</p>
+          <h2>Como podemos ajudar você?</h2>
+          <p>Conheça nossas soluções e encontre a que melhor atende às suas necessidades.</p>
         </div>
         <div className="cta-actions">
           <Link className="btn ink" href="/contato">
-            Falar com a gente
+            Fale com nossa equipe <span aria-hidden="true">→</span>
           </Link>
         </div>
       </div>
