@@ -4,6 +4,8 @@ import {
   PHOTO_MAX_BYTES,
   fitWithin,
   isUploadPathFor,
+  isClubPath,
+  clubPath,
   uploadPath,
   validatePhoto,
 } from "./upload";
@@ -73,5 +75,18 @@ describe("uploadPath / isUploadPathFor", () => {
     expect(isUploadPathFor(obra, `uploads/${obra}/nome.webp`)).toBe(false);
     expect(isUploadPathFor(obra, `dunas-douradas/1-1600.webp`)).toBe(false);
     expect(isUploadPathFor(obra, ` uploads/${obra}/${uuid}.webp`)).toBe(false);
+  });
+});
+
+describe("clubPath / isClubPath", () => {
+  const uuid = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+  it("monta e valida club/<uuid>.<ext>", () => {
+    expect(clubPath(uuid, "image/webp")).toBe(`club/${uuid}.webp`);
+    expect(isClubPath(`club/${uuid}.jpg`)).toBe(true);
+    expect(isClubPath(`club/${uuid}.gif`)).toBe(false);
+    expect(isClubPath(`club/../uploads/${uuid}.jpg`)).toBe(false);
+    expect(isClubPath(`uploads/${uuid}.jpg`)).toBe(false);
+    expect(isClubPath(`club/x/${uuid}.jpg`)).toBe(false);
+    expect(isClubPath(42)).toBe(false);
   });
 });

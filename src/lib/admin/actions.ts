@@ -8,7 +8,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireAdmin } from "@/lib/admin/auth";
-import { isUploadPathFor, validatePhoto } from "@/lib/admin/upload";
+import { isClubPath, isUploadPathFor, validatePhoto } from "@/lib/admin/upload";
 import {
   buildDestaqueUpdates,
   isUuid,
@@ -276,5 +276,110 @@ export async function saveDestaques(ids: string[]): Promise<ActionResult> {
   if (results.some((r) => r.error)) return fail(GENERIC);
   revalidatePublic();
   revalidatePath("/admin/destaques");
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Fotos do CLUB (carrossel de /marcas/vdo-club). Mesmo bucket, prefixo club/.
+// ---------------------------------------------------------------------------
+
+const MAX_CLUB_FOTOS = 200;
+const CLUB_ALT_MAX = 300;
+
+function revalidateClub() {
+  revalidatePath("/marcas/vdo-club");
+  revalidatePath("/admin/club");
+}
+
+async function removeClubFiles(supabase: SupabaseClient, paths: string[]) {
+  const mine = paths.filter(isClubPath);
+  if (!mine.length) return;
+  const { error } = await supabase.storage.from(BUCKET).remove(mine);
+  if (error) console.error(`[adm] falha ao apagar ${mine.length} arquivo(s) do CLUB`);
+}
+
+/** Registra uma foto ja enviada ao Storage (club/<uuid>.<ext>), conferindo tipo e tamanho. */
+export async function addClubFoto(path: string): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  if (!isClubPath(path)) return fail("Foto inválida.");
+
+  const { data: dup } = await supabase.from("club_fotos").select("id").eq("path", path).maybeSingle();
+  if (dup) return fail("Esta foto já foi adicionada.");
+
+  const name = path.slice("club/".length);
+  const { data: files, error: listError } = await supabase.storage.from(BUCKET).list("club", { search: name, limit: 10 });
+  const file = files?.find((f) => f.name === name);
+  if (listError || !file) return fail("A foto não chegou ao servidor. Tente enviar de novo.");
+  const meta = (file.metadata ?? {}) as { mimetype?: string; size?: number };
+  const check = validatePhoto({ type: meta.mimetype ?? "", size: Number(meta.size) });
+  if (!check.ok) {
+    await removeClubFiles(supabase, [path]);
+    return fail(check.error);
+  }
+
+  const { data: fotos } = await supabase.from("club_fotos").select("ordem");
+  const list = (fotos ?? []) as { ordem: number }[];
+  if (list.length >= MAX_CLUB_FOTOS) {
+    await removeClubFiles(supabase, [path]);
+    return fail(`Limite de ${MAX_CLUB_FOTOS} fotos.`);
+  }
+  const ordem = list.reduce((m, f) => Math.max(m, f.ordem), 0) + 1;
+  const { data: row, error } = await supabase.from("club_fotos").insert({ path, ordem, alt: null, publicado: true }).select("id").single();
+  if (error || !row) {
+    console.error("[adm] addClubFoto falhou", error?.code);
+    return fail(GENERIC);
+  }
+  revalidateClub();
+  return { ok: true, id: (row as { id: string }).id };
+}
+
+/** Texto alternativo / legenda da foto (vazio = usa o texto padrao no site). */
+export async function updateClubFotoAlt(id: string, alt: string): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  if (!isUuid(id) || typeof alt !== "string") return fail("Dados inválidos.");
+  const text = alt.trim().replace(/\s+/g, " ");
+  if (text.length > CLUB_ALT_MAX) return fail(`O texto pode ter no máximo ${CLUB_ALT_MAX} caracteres.`);
+  const { data, error } = await supabase.from("club_fotos").update({ alt: text || null }).eq("id", id).select("id").maybeSingle();
+  if (error) return fail(GENERIC);
+  if (!data) return fail("Foto não encontrada.");
+  revalidateClub();
+  return { ok: true, id };
+}
+
+export async function toggleClubFoto(id: string, publicado: boolean): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  if (!isUuid(id) || typeof publicado !== "boolean") return fail("Dados inválidos.");
+  const { data, error } = await supabase.from("club_fotos").update({ publicado }).eq("id", id).select("id").maybeSingle();
+  if (error) return fail(GENERIC);
+  if (!data) return fail("Foto não encontrada.");
+  revalidateClub();
+  return { ok: true, id };
+}
+
+/** `ids` = todas as fotos do CLUB na nova ordem. */
+export async function reorderClubFotos(ids: string[]): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  if (!Array.isArray(ids) || ids.length > MAX_CLUB_FOTOS || !ids.every(isUuid) || new Set(ids).size !== ids.length) {
+    return fail("Ordem inválida.");
+  }
+  const { data: fotos } = await supabase.from("club_fotos").select("id");
+  const current = new Set(((fotos ?? []) as { id: string }[]).map((f) => f.id));
+  if (current.size !== ids.length || !ids.every((id) => current.has(id))) return fail("A lista de fotos mudou. Recarregue a página.");
+  const results = await Promise.all(ids.map((id, i) => supabase.from("club_fotos").update({ ordem: i + 1 }).eq("id", id)));
+  if (results.some((r) => r.error)) return fail(GENERIC);
+  revalidateClub();
+  return { ok: true };
+}
+
+/** Apaga a foto e o arquivo no Storage. */
+export async function deleteClubFoto(id: string): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  if (!isUuid(id)) return fail("Foto inválida.");
+  const { data: foto } = await supabase.from("club_fotos").select("path").eq("id", id).maybeSingle();
+  if (!foto) return fail("Foto não encontrada.");
+  const { error } = await supabase.from("club_fotos").delete().eq("id", id);
+  if (error) return fail("Não foi possível remover agora. Tente novamente.");
+  await removeClubFiles(supabase, [(foto as { path: string }).path]);
+  revalidateClub();
   return { ok: true };
 }

@@ -43,6 +43,18 @@ export function uploadPath(obraId: string, uuid: string, type: PhotoType): strin
   return `uploads/${obraId}/${uuid}.${PHOTO_TYPES[type]}`;
 }
 
+const CLUB_RE = new RegExp(`^club/${UUID}\\.(jpg|png|webp|avif)$`);
+
+/** Caminho de foto do CLUB no mesmo bucket: club/<uuid>.<ext>. */
+export function clubPath(uuid: string, type: PhotoType): string {
+  return `club/${uuid}.${PHOTO_TYPES[type]}`;
+}
+
+/** true so para club/<uuid>.<ext de imagem>. */
+export function isClubPath(path: unknown): path is string {
+  return typeof path === "string" && CLUB_RE.test(path);
+}
+
 /** true so para uploads/<obraId>/<uuid>.<ext de imagem> desta obra exata. */
 export function isUploadPathFor(obraId: string, path: string): boolean {
   const m = UPLOAD_RE.exec(path);

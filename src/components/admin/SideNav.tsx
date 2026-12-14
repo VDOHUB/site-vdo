@@ -10,6 +10,7 @@ const ITEMS = [
   { href: "/admin/mensagens", label: "Mensagens" },
   { href: "/admin/recursos", label: "Recursos internos" },
   { href: "/admin/destaques", label: "Destaques da Home" },
+  { href: "/admin/club", label: "Fotos do CLUB" },
 ];
 
 export function SideNav({ novas }: { novas: number }) {

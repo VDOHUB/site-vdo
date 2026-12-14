@@ -52,3 +52,10 @@ test("/catalogo/nao-existe e /imoveis/nao-existe mostram a página 404", async (
   await page.goto("/imoveis/nao-existe");
   await expect(page.getByRole("heading", { level: 1, name: "404" })).toBeVisible();
 });
+
+test("/marcas/vdo-club sem fotos publicadas não mostra a seção de experiências nem espaços reservados", async ({ page }) => {
+  await page.goto("/marcas/vdo-club");
+  await expect(page.getByRole("heading", { level: 1, name: "VDO CLUB" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nossos eventos e oficinas." })).toHaveCount(0);
+  await expect(page.getByText(/Fotografia \d/)).toHaveCount(0);
+});

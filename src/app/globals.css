@@ -549,10 +549,7 @@ body:has(.home) .site-footer { display: none; }
 .xcenter h3 { font-size: 16px; }
 .xcards li { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
 .xverbo { color: var(--y) !important; font-weight: 700; margin-bottom: 6px !important; }
-.xphotos li { aspect-ratio: 4 / 3; display: grid; place-content: center; justify-items: center; gap: 8px; border-radius: 14px; background: #2d2924; color: var(--mute); font-size: 13px; overflow: hidden; }
-.xphotos li.has-photo { padding: 0; }
-.xphotos li img { width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 720px) { .xgrid-2, .xgrid-3 { grid-template-columns: 1fr; } .xgrid-3.xcenter { grid-template-columns: repeat(2, minmax(0, 1fr)); } .xphotos { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (max-width: 720px) { .xgrid-2, .xgrid-3 { grid-template-columns: 1fr; } .xgrid-3.xcenter { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Quem somos: título menor para a página caber melhor na primeira tela */
 .qs-page { padding-top: 36px; }
@@ -572,3 +569,31 @@ body:has(.home) .site-footer { display: none; }
 .socio-funcao { color: var(--y); font-weight: 600; font-size: 15px; }
 .socio-atuacao { color: var(--mute); font-size: 15px; margin-top: 2px; }
 @media (max-width: 720px) { .socios-grid { grid-template-columns: 1fr; } }
+
+/* Carrossel de fotos do VDO CLUB */
+.ccar { margin-top: 20px; }
+.ccar-track { list-style: none; margin: 0; padding: 0 0 4px; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.ccar-track::-webkit-scrollbar { display: none; }
+.ccar-slide { flex: 0 0 82%; scroll-snap-align: start; }
+@media (min-width: 721px) { .ccar-slide { flex-basis: calc((100% - 14px) / 2); } }
+@media (min-width: 1101px) { .ccar-slide { flex-basis: calc((100% - 28px) / 3); } }
+.ccar-photo { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; border: 0; padding: 0; border-radius: 14px; overflow: hidden; background: #2d2924; cursor: zoom-in; }
+.ccar-photo img { object-fit: cover; transition: transform .4s ease; }
+.ccar-photo:hover img { transform: scale(1.03); }
+.ccar-photo:focus-visible { outline: 3px solid var(--y); outline-offset: 3px; }
+.ccar-bar { display: flex; align-items: center; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
+.ccar-ctrl { display: flex; gap: 8px; }
+.ccar-btn { min-width: 44px; height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink, #f5f1e8); font-size: 22px; line-height: 1; cursor: pointer; }
+.ccar-btn:hover { border-color: var(--y); color: var(--y); }
+.ccar-btn:focus-visible { outline: 3px solid var(--y); outline-offset: 2px; }
+.ccar-pp { font-size: 14px; font-weight: 600; }
+.ccar-count { margin: 0; color: var(--mute); font-size: 14px; font-variant-numeric: tabular-nums; }
+.ccar-dots { display: flex; gap: 8px; margin-left: auto; }
+.ccar-dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 0; background: #4a443b; cursor: pointer; }
+.ccar-dots button.on { background: var(--y); }
+@media (prefers-reduced-motion: reduce) { .ccar-photo img { transition: none; } }
+
+.club-thumbs { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.club-alt { width: 100%; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: inherit; font-size: 13px; }
+.club-alt:focus-visible { outline: 2px solid var(--y); outline-offset: 1px; }
+.club-thumbs .thumb-actions { flex-wrap: wrap; }

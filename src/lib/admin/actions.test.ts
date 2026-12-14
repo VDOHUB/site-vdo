@@ -37,6 +37,11 @@ const ARGS: Record<string, unknown[]> = {
   saveRecurso: [fd({ titulo: "X", tipo: "link", url: "https://x.example" })],
   deleteRecurso: [UUID],
   saveDestaques: [[UUID]],
+  addClubFoto: [`club/${UUID}.webp`],
+  updateClubFotoAlt: [UUID, "Oficina"],
+  toggleClubFoto: [UUID, true],
+  reorderClubFotos: [[UUID]],
+  deleteClubFoto: [UUID],
 };
 
 describe("Server Actions do Adm", () => {

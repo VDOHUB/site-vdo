@@ -1,0 +1,40 @@
+import { Suspense } from "react";
+import { ClubFotosManager } from "@/components/admin/ClubFotosManager";
+import { getAdmin } from "@/lib/admin/session";
+import type { ClubFoto } from "@/lib/club-fotos";
+
+export const metadata = { title: "Fotos do CLUB" };
+
+async function Manager() {
+  const { supabase } = await getAdmin();
+  const { data, error } = await supabase
+    .from("club_fotos")
+    .select("id, path, alt, ordem, publicado, created_at")
+    .order("ordem", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) {
+    return (
+      <p className="form-error" role="alert">
+        Não foi possível carregar as fotos agora. Se for a primeira vez, confirme que a migração 0006 foi aplicada no Supabase.
+      </p>
+    );
+  }
+  return <ClubFotosManager fotos={(data ?? []) as ClubFoto[]} />;
+}
+
+export default function Page() {
+  return (
+    <>
+      <div className="pane-head">
+        <h1>Fotos do CLUB</h1>
+      </div>
+      <p className="muted-text">
+        Fotos dos eventos e oficinas que aparecem no carrossel da página do VDO CLUB. Envie várias de uma vez, escreva uma legenda
+        (também usada como texto alternativo), ajuste a ordem e oculte o que não quiser mostrar. Sem fotos publicadas, a seção não aparece no site.
+      </p>
+      <Suspense fallback={<p role="status" className="muted-text">Carregando…</p>}>
+        <Manager />
+      </Suspense>
+    </>
+  );
+}

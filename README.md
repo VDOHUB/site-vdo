@@ -72,4 +72,5 @@ node --test scripts/optimize-media.test.mjs   # testes do pipeline (precisa do v
 - `src/lib`: dados (obras, leads), Supabase, SEO (`seo.ts`) e configurações do site (`site.ts`).
 - `src/components`: interface; `reactbits/` traz componentes do React Bits (veja o README da pasta).
 - `supabase/`: migrações, seed e testes SQL.
+- Adm: **Fotos do CLUB** (`/admin/club`) gerencia as fotos do carrossel de `/marcas/vdo-club` (tabela `club_fotos`, migração `0006`; arquivos no bucket `obras`, prefixo `club/`). Sem fotos publicadas, a seção não aparece.
 - `e2e/`: testes de ponta a ponta.

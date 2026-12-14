@@ -5,30 +5,33 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { photoUrl } from "@/lib/photo";
 import type { Foto } from "@/lib/types";
 
-/** Grade de miniaturas com lightbox acessível (setas, Esc, foco devolvido, rolagem travada). */
-export function Gallery({ fotos }: { fotos: Foto[] }) {
-  const [index, setIndex] = useState<number | null>(null);
-  const trigger = useRef<HTMLElement | null>(null);
+type LightFoto = { path: string; alt: string };
+
+/** Visualizador em tela cheia (setas, Esc, foco preso e devolvido, rolagem travada). Montado só quando aberto. */
+export function Lightbox({
+  fotos,
+  index,
+  onClose,
+  onStep,
+}: {
+  fotos: LightFoto[];
+  index: number;
+  onClose: () => void;
+  onStep: (d: number) => void;
+}) {
   const closeBtn = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const total = fotos.length;
-  const isOpen = index !== null;
-
-  const close = useCallback(() => {
-    setIndex(null);
-    trigger.current?.focus();
-  }, []);
-  const step = useCallback((d: number) => setIndex((i) => (i === null ? i : (i + d + total) % total)), [total]);
+  const current = fotos[index];
 
   useEffect(() => {
-    if (!isOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeBtn.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-      else if (e.key === "ArrowRight") step(1);
-      else if (e.key === "ArrowLeft") step(-1);
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowRight") onStep(1);
+      else if (e.key === "ArrowLeft") onStep(-1);
       else if (e.key === "Tab") {
         // foco preso dentro do diálogo
         const nodes = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>("button:not([tabindex='-1'])") ?? []);
@@ -50,7 +53,46 @@ export function Gallery({ fotos }: { fotos: Foto[] }) {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [isOpen, close, step]);
+  }, [onClose, onStep]);
+
+  if (!current) return null;
+  return (
+    <div ref={dialogRef} className="lightbox" role="dialog" aria-modal="true" aria-label="Galeria de fotos">
+      <button type="button" className="lightbox-backdrop" tabIndex={-1} aria-hidden="true" onClick={onClose} />
+      <figure className="lightbox-fig">
+        <Image src={photoUrl(current.path, 1600)} alt={current.alt} fill unoptimized sizes="100vw" />
+      </figure>
+      <p className="lightbox-count" aria-live="polite">
+        {index + 1} / {total}
+      </p>
+      <button ref={closeBtn} type="button" className="lightbox-btn lightbox-close" aria-label="Fechar galeria" onClick={onClose}>
+        ×
+      </button>
+      {total > 1 && (
+        <>
+          <button type="button" className="lightbox-btn lightbox-prev" aria-label="Foto anterior" onClick={() => onStep(-1)}>
+            ‹
+          </button>
+          <button type="button" className="lightbox-btn lightbox-next" aria-label="Próxima foto" onClick={() => onStep(1)}>
+            ›
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Grade de miniaturas com lightbox acessível. */
+export function Gallery({ fotos }: { fotos: Foto[] }) {
+  const [index, setIndex] = useState<number | null>(null);
+  const trigger = useRef<HTMLElement | null>(null);
+  const total = fotos.length;
+
+  const close = useCallback(() => {
+    setIndex(null);
+    trigger.current?.focus();
+  }, []);
+  const step = useCallback((d: number) => setIndex((i) => (i === null ? i : (i + d + total) % total)), [total]);
 
   if (total === 0) {
     return (
@@ -62,8 +104,6 @@ export function Gallery({ fotos }: { fotos: Foto[] }) {
       </div>
     );
   }
-
-  const current = index !== null ? fotos[index] : null;
 
   return (
     <>
@@ -85,30 +125,7 @@ export function Gallery({ fotos }: { fotos: Foto[] }) {
         ))}
       </ul>
 
-      {current && (
-        <div ref={dialogRef} className="lightbox" role="dialog" aria-modal="true" aria-label="Galeria de fotos">
-          <button type="button" className="lightbox-backdrop" tabIndex={-1} aria-hidden="true" onClick={close} />
-          <figure className="lightbox-fig">
-            <Image src={photoUrl(current.path, 1600)} alt={current.alt} fill unoptimized sizes="100vw" />
-          </figure>
-          <p className="lightbox-count" aria-live="polite">
-            {(index ?? 0) + 1} / {total}
-          </p>
-          <button ref={closeBtn} type="button" className="lightbox-btn lightbox-close" aria-label="Fechar galeria" onClick={close}>
-            ×
-          </button>
-          {total > 1 && (
-            <>
-              <button type="button" className="lightbox-btn lightbox-prev" aria-label="Foto anterior" onClick={() => step(-1)}>
-                ‹
-              </button>
-              <button type="button" className="lightbox-btn lightbox-next" aria-label="Próxima foto" onClick={() => step(1)}>
-                ›
-              </button>
-            </>
-          )}
-        </div>
-      )}
+      {index !== null && <Lightbox fotos={fotos} index={index} onClose={close} onStep={step} />}
     </>
   );
 }

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ComoAtuamos, Diferenciais, Estrutura, Experiencias } from "@/components/marcas/MarcaExtras";
+import { ComoAtuamos, Diferenciais, Estrutura } from "@/components/marcas/MarcaExtras";
+import { ClubExperiencias } from "@/components/marcas/ClubExperiencias";
 import { MarcaMark } from "@/components/marcas/MarcaMark";
 import { ImoveisAVenda, ObrasEmAndamento, ObrasRealizadas } from "@/components/obras/Portfolio";
 import { ObraGridSkeleton } from "@/components/obras/ObraGridSkeleton";
@@ -139,7 +140,11 @@ export default async function Page({ params }: Props) {
       )}
 
       {m.slug === "vdo-hub" && <Estrutura />}
-      {m.slug === "vdo-club" && <Experiencias />}
+      {m.slug === "vdo-club" && (
+        <Suspense fallback={null}>
+          <ClubExperiencias />
+        </Suspense>
+      )}
 
       <section className="cta-bar marca-access" aria-labelledby="acesso-title">
         <div>
