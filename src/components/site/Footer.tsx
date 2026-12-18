@@ -38,7 +38,7 @@ export function Footer() {
           ))}
         </div>
         <div>
-          <h4>Nossas marcas</h4>
+          <h4>Áreas de atuação</h4>
           {MARCAS.map((m) => (
             <Link key={m.slug} href={`/marcas/${m.slug}`}>{m.name}</Link>
           ))}

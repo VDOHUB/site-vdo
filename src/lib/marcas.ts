@@ -112,7 +112,7 @@ export const MARCAS: Marca[] = [
       "Estruturação e incorporação imobiliária.",
       "Desenvolvimento e comercialização de empreendimentos.",
     ],
-    logo: null,
+    logo: { src: "/brand/logo-vdo-incorporadora.png", width: 560, height: 254, fit: "contain" },
     wordmark: { top: "VDO", bottom: "Incorporadora" },
     servicos: ["incorporacao"],
     cta: {
@@ -187,7 +187,7 @@ export const MARCAS: Marca[] = [
       "Eventos e experiências de aprendizado.",
       "Compartilhamento de conhecimento técnico.",
     ],
-    logo: null,
+    logo: { src: "/brand/logo-vdo-educacao.png", width: 640, height: 114, fit: "contain" },
     wordmark: { top: "Viver de Obra", bottom: "Educação" },
     servicos: ["educacao"],
     cta: {

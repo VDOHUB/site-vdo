@@ -87,6 +87,7 @@ describe("localBusinessJsonLd", () => {
     expect(j.sameAs).toEqual([
       "https://www.instagram.com/viverdeobraconstrutora/",
       "https://g.page/viver-de-obra-engenharia",
+      "https://www.facebook.com/viverdobra",
     ]);
     expect(JSON.stringify(j)).not.toContain("null");
   });

@@ -35,6 +35,7 @@ export const SITE = {
   social: {
     instagram: "https://www.instagram.com/viverdeobraconstrutora/",
     google: "https://g.page/viver-de-obra-engenharia",
-    facebook: (process.env.NEXT_PUBLIC_FACEBOOK_URL || null) as string | null,
+    // URL limpa (sem parametros de rastreio do link compartilhado); a variavel de ambiente tem prioridade.
+    facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://www.facebook.com/viverdobra",
   },
 };

@@ -13,11 +13,11 @@ describe("SITE", () => {
 });
 
 describe("SITE.social.facebook", () => {
-  it("é null sem NEXT_PUBLIC_FACEBOOK_URL", async () => {
+  it("usa a URL limpa padrão sem NEXT_PUBLIC_FACEBOOK_URL (sem parâmetros de rastreio)", async () => {
     vi.stubEnv("NEXT_PUBLIC_FACEBOOK_URL", "");
     vi.resetModules();
     const m = await import("./site");
-    expect(m.SITE.social.facebook).toBeNull();
+    expect(m.SITE.social.facebook).toBe("https://www.facebook.com/viverdobra");
     vi.unstubAllEnvs();
   });
   it("usa NEXT_PUBLIC_FACEBOOK_URL quando definida", async () => {
