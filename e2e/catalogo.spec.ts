@@ -65,5 +65,5 @@ test("/marcas/viver-de-obra redireciona para a página unificada da Construtora"
   await expect(page).toHaveURL(/\/marcas\/vdo-construtora$/);
   await expect(page.getByRole("heading", { level: 1, name: "Viver de Obra Construtora" })).toBeVisible();
   await page.goto("/marcas");
-  await expect(page.getByRole("link", { name: /Viver de Obra Construtora/ })).toHaveCount(1);
+  await expect(page.getByRole("main").getByRole("link", { name: /Viver de Obra Construtora/ })).toHaveCount(1);
 });
