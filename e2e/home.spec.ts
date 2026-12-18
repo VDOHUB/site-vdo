@@ -48,7 +48,7 @@ test('"Conheça nossas obras" leva para a página da VDO Construtora', async ({ 
   await page.goto("/");
   await page.getByRole("link", { name: "Conheça nossas obras" }).click();
   await expect(page).toHaveURL(/\/marcas\/vdo-construtora$/);
-  await expect(page.getByRole("heading", { level: 1, name: "VDO Construtora" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Viver de Obra Construtora" })).toBeVisible();
 });
 
 test("quem somos: com reduced motion o vídeo institucional não toca sozinho e mostra o play", async ({ page }) => {

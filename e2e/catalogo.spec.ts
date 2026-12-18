@@ -2,13 +2,13 @@ import { test, expect } from "@playwright/test";
 
 test("/marcas/vdo-construtora mostra o portfólio: obras realizadas (chips, vazio) e em andamento", async ({ page }) => {
   await page.goto("/marcas/vdo-construtora");
-  await expect(page.getByRole("heading", { level: 1, name: "VDO Construtora" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Viver de Obra Construtora" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "A qualidade da nossa execução." })).toBeVisible();
   await expect(page.getByRole("button", { name: "Todas" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: "Residenciais" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Comerciais" })).toBeVisible();
   await expect(page.getByText("O catálogo está ganhando obras novas.")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Obras em andamento" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Etapas Construtivas" })).toBeVisible();
   await expect(page.getByText("A engenharia acontece todos os dias.")).toBeVisible();
   await expect(page.getByRole("link", { name: /Ver no Instagram/ })).toBeVisible();
 });
@@ -37,7 +37,7 @@ test("URLs antigas redirecionam para as páginas das marcas", async ({ page }) =
   await page.goto("/catalogo");
   await expect(page).toHaveURL(/\/marcas\/vdo-construtora#obras-realizadas$/);
   await page.goto("/andamento");
-  await expect(page).toHaveURL(/\/marcas\/vdo-construtora#andamento$/);
+  await expect(page).toHaveURL(/\/marcas\/vdo-construtora#etapas-construtivas$/);
   await page.goto("/imoveis");
   await expect(page).toHaveURL(/\/marcas\/vdo-incorporadora#imoveis$/);
   await page.goto("/projetos");
@@ -58,4 +58,12 @@ test("/marcas/vdo-club sem fotos publicadas não mostra a seção de experiênci
   await expect(page.getByRole("heading", { level: 1, name: "VDO CLUB" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Nossos eventos e oficinas." })).toHaveCount(0);
   await expect(page.getByText(/Fotografia \d/)).toHaveCount(0);
+});
+
+test("/marcas/viver-de-obra redireciona para a página unificada da Construtora", async ({ page }) => {
+  await page.goto("/marcas/viver-de-obra");
+  await expect(page).toHaveURL(/\/marcas\/vdo-construtora$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Viver de Obra Construtora" })).toBeVisible();
+  await page.goto("/marcas");
+  await expect(page.getByRole("link", { name: /Viver de Obra Construtora/ })).toHaveCount(1);
 });

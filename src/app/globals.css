@@ -597,3 +597,5 @@ body:has(.home) .site-footer { display: none; }
 .club-alt { width: 100%; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: inherit; font-size: 13px; }
 .club-alt:focus-visible { outline: 2px solid var(--y); outline-offset: 1px; }
 .club-thumbs .thumb-actions { flex-wrap: wrap; }
+
+.marca-links-all { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); max-width: 420px; }

@@ -57,7 +57,11 @@ export default async function Page({ params }: Props) {
       <div className="marca-cols">
         <section aria-labelledby="sobre-marca">
           <h2 id="sobre-marca">Sobre a marca</h2>
-          <p className="muted-text">{m.sobre}</p>
+          {m.sobre.split("\n\n").map((par) => (
+            <p key={par} className="muted-text">
+              {par}
+            </p>
+          ))}
         </section>
         <section aria-labelledby="areas-atuacao">
           <h2 id="areas-atuacao">Áreas de atuação</h2>
@@ -78,30 +82,24 @@ export default async function Page({ params }: Props) {
       </aside>
 
       <section aria-labelledby="rel-servicos" style={{ marginTop: 40 }}>
-        {m.slug === "viver-de-obra" ? (
-          <>
-            <h2 id="rel-servicos">Conheça nossos serviços</h2>
-            <ul className="marca-links">
-              <li>
-                <Link href="/servicos">
-                  Todas as áreas de atuação <span aria-hidden="true">→</span>
-                </Link>
-              </li>
-            </ul>
-          </>
-        ) : (
-          <>
-            <h2 id="rel-servicos">Serviços relacionados</h2>
-            <ul className="marca-links">
-              {servicos.map((s) => (
-                <li key={s.id}>
-                  <Link href={`/servicos#${s.id}`}>
-                    {s.titulo} <span aria-hidden="true">→</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
+        <h2 id="rel-servicos">Serviços relacionados</h2>
+        <ul className="marca-links">
+          {servicos.map((s) => (
+            <li key={s.id}>
+              <Link href={`/servicos#${s.id}`}>
+                {s.titulo} <span aria-hidden="true">→</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {m.todasAreas && (
+          <ul className="marca-links marca-links-all">
+            <li>
+              <Link href="/servicos">
+                Conheça todas as nossas áreas de atuação <span aria-hidden="true">→</span>
+              </Link>
+            </li>
+          </ul>
         )}
       </section>
 
@@ -116,8 +114,8 @@ export default async function Page({ params }: Props) {
               <ObrasRealizadas />
             </Suspense>
           </section>
-          <section id="andamento" className="marca-sec" aria-labelledby="andamento-title">
-            <h2 id="andamento-title">Obras em andamento</h2>
+          <section id="etapas-construtivas" className="marca-sec" aria-labelledby="andamento-title">
+            <h2 id="andamento-title">Etapas Construtivas</h2>
             <p className="muted-text">Acompanhe a evolução das nossas obras.</p>
             <Suspense fallback={<ObraGridSkeleton />}>
               <ObrasEmAndamento />

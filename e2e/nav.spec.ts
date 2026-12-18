@@ -11,9 +11,9 @@ test("menu mobile: accordion de Nossas marcas navega para a VDO Construtora", as
   }).toPass();
   const nav = page.getByRole("navigation", { name: "Principal" });
   await nav.getByRole("button", { name: /Nossas marcas/ }).click();
-  await nav.getByRole("link", { name: /VDO Construtora/ }).click();
+  await nav.getByRole("link", { name: /Viver de Obra Construtora/ }).click();
   await expect(page).toHaveURL(/vdo-construtora$/);
-  await expect(page.getByRole("heading", { name: "VDO Construtora", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Viver de Obra Construtora", level: 1 })).toBeVisible();
 });
 
 test("menu desktop: Nossas marcas abre a página do VDO CLUB com o acesso no fim", async ({ page }) => {

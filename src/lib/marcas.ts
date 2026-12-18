@@ -1,7 +1,6 @@
 import { SITE } from "./site";
 
 export type MarcaSlug =
-  | "viver-de-obra"
   | "vdo-construtora"
   | "vdo-incorporadora"
   | "vdo-hub"
@@ -35,6 +34,10 @@ export type Marca = {
   wordmark: { top: string; bottom: string };
   /** Ids de `SERVICOS` ligados a esta marca (lista "Serviços relacionados"). */
   servicos: string[];
+  /** Texto próprio da "Identificação institucional" (senão usa `identificacaoFrase`). */
+  identificacao?: string;
+  /** Mostra o link "Conheça todas as nossas áreas de atuação" em Serviços relacionados. */
+  todasAreas?: boolean;
   cta: MarcaCta;
 };
 
@@ -48,47 +51,24 @@ const INSTAGRAM_INCORPORADORA = "https://www.instagram.com/vdoincorporadora/";
 /** Fonte única das marcas: menu, cards, páginas, rodapé, sitemap e rotas estáticas. */
 export const MARCAS: Marca[] = [
   {
-    slug: "viver-de-obra",
-    name: "Viver de Obra",
-    short: "Marca institucional que conecta nossas diferentes áreas de atuação.",
-    menuDesc: "Nossa identidade institucional.",
-    lead: "A identidade que conecta nossas diferentes áreas de atuação.",
-    sobre:
-      "A Viver de Obra é a marca principal de um ecossistema de negócios e iniciativas voltadas ao setor da construção civil, que compartilham os mesmos valores e princípios de atuação.",
-    areas: [
-      "Construção e gestão de obras.",
-      "Incorporação imobiliária.",
-      "Espaços profissionais compartilhados.",
-      "Relacionamento e conexões profissionais.",
-      "Educação e capacitação técnica.",
-    ],
-    logo: LOGO_VDO,
-    wordmark: { top: "Viver de Obra", bottom: "Institucional" },
-    servicos: [],
-    cta: {
-      title: "Conecte-se com a Viver de Obra.",
-      text: "Conheça nossas soluções e fale com nossa equipe.",
-      label: "Fale com nossa equipe",
-      href: "/contato",
-      external: false,
-    },
-  },
-  {
     slug: "vdo-construtora",
-    name: "VDO Construtora",
-    short: "Gestão e execução de obras de alto padrão, com atendimento exclusivo e acompanhamento técnico.",
+    name: "Viver de Obra Construtora",
+    short: "Gestão e execução de obras de alto padrão e marca central do nosso ecossistema.",
     menuDesc: "Gestão e execução de obras.",
-    lead: "Gestão e execução de obras de alto padrão.",
+    lead: "Construtora boutique especializada em obras de alto padrão.",
     sobre:
-      "A VDO Construtora é uma construtora boutique especializada na execução de obras de alto padrão, que une planejamento, gestão e rigor técnico para oferecer qualidade e transparência em cada etapa da construção.",
+      "A Viver de Obra Construtora une engenharia, planejamento e gestão na execução de obras de alto padrão, proporcionando uma experiência de construção diferenciada.\n\nComo marca principal do ecossistema Viver de Obra, representa os valores e princípios que conectam nossas diferentes áreas de atuação.",
     areas: [
-      "Construção de obras residenciais e corporativas.",
+      "Construção de obras residenciais e comerciais.",
       "Reformas de alto padrão.",
       "Planejamento e gestão de obras.",
       "Acompanhamento técnico e controle de qualidade.",
     ],
+    identificacao:
+      "A Viver de Obra Construtora é a marca principal da Viver de Obra Construções Ltda., administrada pelos engenheiros civis Carlos Alberto Cordeiro de Oliveira e Caio Santos de Oliveira, e representa a identidade central do ecossistema Viver de Obra.",
+    todasAreas: true,
     logo: LOGO_VDO,
-    wordmark: { top: "VDO", bottom: "Construtora" },
+    wordmark: { top: "Viver de Obra", bottom: "Construtora" },
     servicos: ["construcao", "reformas"],
     cta: {
       title: "Engenharia na prática.",
@@ -206,9 +186,8 @@ export function getMarca(slug: string): Marca | undefined {
 
 /** Caixa "Identificação institucional" de toda página de marca (empresa e responsáveis). */
 export function identificacaoFrase(m: Marca): string {
+  if (m.identificacao) return m.identificacao;
   const empresa = SITE.razaoSocial ? `${SITE.razaoSocial}.` : "empresa responsável.";
   const admin = "administrada pelos engenheiros civis Carlos Alberto Cordeiro de Oliveira e Caio Santos de Oliveira.";
-  return m.slug === "viver-de-obra"
-    ? `${m.name} é a marca institucional da ${empresa}, ${admin}`
-    : `${m.name} integra o ecossistema Viver de Obra, vinculado à ${empresa}, ${admin}`;
+  return `${m.name} integra o ecossistema Viver de Obra, vinculado à ${empresa}, ${admin}`;
 }

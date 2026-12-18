@@ -27,7 +27,7 @@ async function Detalhe({ params }: Props) {
   return (
     <>
       <nav aria-label="Navegação" className="crumbs">
-        <Link href="/marcas/vdo-construtora#obras-realizadas">← VDO Construtora</Link>
+        <Link href="/marcas/vdo-construtora#obras-realizadas">← Viver de Obra Construtora</Link>
       </nav>
       <header className="page-head">
         <p className="eyebrow">{obra.tipo === "corporativo" ? "Corporativo" : "Residencial"}</p>

@@ -6,7 +6,7 @@ import { jsonLdScript, marcasListJsonLd } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Nossas marcas",
   description:
-    "Diferentes áreas de atuação, conectadas pela mesma essência: Viver de Obra, VDO Construtora, VDO Incorporadora, VDO HUB, VDO CLUB e Viver de Obra Educação.",
+    "Diferentes áreas de atuação, conectadas pela mesma essência: Viver de Obra Construtora, VDO Incorporadora, VDO HUB, VDO CLUB e Viver de Obra Educação.",
   alternates: { canonical: "/marcas" },
 };
 

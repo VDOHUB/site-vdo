@@ -46,6 +46,6 @@ describe("sitemap", () => {
     listObras.mockRejectedValue(new Error("sem db"));
     const sitemap = (await import("./sitemap")).default;
     const urls = (await sitemap()).map((e) => e.url);
-    expect(urls).toHaveLength(11);
+    expect(urls).toHaveLength(10);
   });
 });
