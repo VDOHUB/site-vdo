@@ -36,5 +36,9 @@ export async function sendLeadEmail(l: EmailLead): Promise<void> {
     body: JSON.stringify({ from, to: [to], ...buildLeadEmail(l) }),
     signal: AbortSignal.timeout(5000),
   });
-  if (!res.ok) throw new Error(`Resend respondeu ${res.status}`);
+  if (!res.ok) {
+    // Corpo do erro do Resend (sem chaves) ajuda a diagnosticar dominio nao verificado, etc.
+    const body = await res.text().catch(() => "");
+    throw new Error(`Resend respondeu ${res.status}: ${body.slice(0, 300)}`);
+  }
 }

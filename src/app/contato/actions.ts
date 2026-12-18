@@ -31,18 +31,29 @@ export async function submitLead(_prev: LeadState, formData: FormData): Promise<
       .insert({ topico, nome, whatsapp, mensagem, status: "nova" })
       .select("id")
       .single();
-    if (error || !data) throw new Error("insert falhou");
+    if (error || !data) {
+      // Diagnostico nos logs do servidor (Vercel): codigo/mensagem/detalhes do Postgres/PostgREST.
+      // Nunca loga o conteudo do lead nem chaves.
+      console.error("[leads] insert falhou", {
+        code: error?.code ?? null,
+        message: error?.message ?? "sem dados retornados",
+        details: error?.details ?? null,
+        hint: error?.hint ?? null,
+      });
+      return { status: "error", errors: { form: GENERIC_ERROR }, values };
+    }
     id = (data as { id: string }).id;
-  } catch {
-    console.error("[leads] falha ao gravar lead");
+  } catch (e) {
+    // Ex.: variavel de ambiente ausente, rede, DNS.
+    console.error("[leads] excecao ao gravar lead:", e instanceof Error ? e.message : "erro desconhecido");
     return { status: "error", errors: { form: GENERIC_ERROR }, values };
   }
 
-  // 2) Aviso por e-mail: best effort; falha so e logada (sem conteudo do lead).
+  // 2) Aviso por e-mail: best effort; falha so e logada (sem conteudo do lead) e o envio segue como sucesso.
   try {
     await sendLeadEmail({ topico, nome, whatsapp, mensagem });
-  } catch {
-    console.error(`[leads] falha ao enviar e-mail do lead ${id}`);
+  } catch (e) {
+    console.error(`[leads] falha ao enviar e-mail do lead ${id}:`, e instanceof Error ? e.message : "erro desconhecido");
   }
   return { status: "ok" };
 }
