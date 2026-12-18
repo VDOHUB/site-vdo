@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(20);
 
 insert into auth.users (id, aud, role, email)
 values
@@ -16,6 +16,14 @@ insert into public.club_fotos (path, alt, ordem, publicado) values
 
 select has_table('public', 'club_fotos', 'club_fotos existe');
 select has_column('public', 'club_fotos', 'publicado', 'tem publicado');
+select has_column('public', 'club_fotos', 'marca', 'tem marca (0008)');
+select col_default_is('public', 'club_fotos', 'marca', 'club', 'fotos antigas ficam como club');
+select throws_ok(
+  $$insert into public.club_fotos (path, marca) values ('club/55555555-5555-4555-8555-555555555555.webp', 'outra')$$,
+  '23514', null, 'marca fora de club/hub e rejeitada');
+select lives_ok(
+  $$insert into public.club_fotos (path, marca, publicado) values ('club/66666666-6666-4666-8666-666666666666.webp', 'hub', false)$$,
+  'aceita marca hub');
 select col_not_null('public', 'club_fotos', 'path', 'path e obrigatorio');
 select throws_ok(
   $$insert into public.club_fotos (path) values ('uploads/x.webp')$$,
@@ -47,13 +55,13 @@ update public.club_fotos set alt = 'hack';
 delete from public.club_fotos;
 reset role;
 select is((select count(*)::int from public.club_fotos where alt = 'hack'), 0, 'usuario comum: update nao aplicado');
-select is((select count(*)::int from public.club_fotos), 2, 'usuario comum: delete nao aplicado');
+select is((select count(*)::int from public.club_fotos), 3, 'usuario comum: delete nao aplicado');
 
 -- admin: ve tudo e escreve
 set local role authenticated;
 select set_config('request.jwt.claims',
   '{"sub":"aaaaaaaa-0000-4000-8000-0000000000e1","role":"authenticated"}', true);
-select is((select count(*)::int from public.club_fotos), 2, 'admin: ve publicadas e ocultas');
+select is((select count(*)::int from public.club_fotos), 3, 'admin: ve publicadas e ocultas');
 select lives_ok($$update public.club_fotos set publicado = true, alt = 'Editada' where alt = 'Oculta'$$, 'admin: atualiza');
 select lives_ok($$delete from public.club_fotos where alt = 'Editada'$$, 'admin: apaga');
 reset role;

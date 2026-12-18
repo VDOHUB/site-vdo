@@ -9,13 +9,14 @@ async function Manager() {
   const { supabase } = await getAdmin();
   const { data, error } = await supabase
     .from("club_fotos")
-    .select("id, path, alt, ordem, publicado, created_at")
+    .select("id, marca, path, alt, ordem, publicado, created_at")
+    .eq("marca", "club")
     .order("ordem", { ascending: true })
     .order("created_at", { ascending: true });
   if (error) {
     return (
       <p className="form-error" role="alert">
-        Não foi possível carregar as fotos agora. Se for a primeira vez, confirme que a migração 0006 foi aplicada no Supabase.
+        Não foi possível carregar as fotos agora. Confirme que as migrações 0006 e 0008 foram aplicadas no Supabase.
       </p>
     );
   }

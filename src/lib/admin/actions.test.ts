@@ -37,10 +37,10 @@ const ARGS: Record<string, unknown[]> = {
   saveRecurso: [fd({ titulo: "X", tipo: "link", url: "https://x.example" })],
   deleteRecurso: [UUID],
   saveDestaques: [[UUID]],
-  addClubFoto: [`club/${UUID}.webp`],
+  addClubFoto: [`club/${UUID}.webp`, "hub"],
   updateClubFotoAlt: [UUID, "Oficina"],
   toggleClubFoto: [UUID, true],
-  reorderClubFotos: [[UUID]],
+  reorderClubFotos: [[UUID], "hub"],
   deleteClubFoto: [UUID],
 };
 

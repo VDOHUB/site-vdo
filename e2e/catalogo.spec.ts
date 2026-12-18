@@ -67,3 +67,10 @@ test("/marcas/viver-de-obra redireciona para a página unificada da Construtora"
   await page.goto("/marcas");
   await expect(page.getByRole("main").getByRole("link", { name: /Viver de Obra Construtora/ })).toHaveCount(1);
 });
+
+test("/marcas/vdo-hub sem fotos publicadas não mostra a seção de estrutura nem espaços reservados", async ({ page }) => {
+  await page.goto("/marcas/vdo-hub");
+  await expect(page.getByRole("heading", { level: 1, name: "VDO HUB" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Conheça nossa estrutura." })).toHaveCount(0);
+  await expect(page.getByText(/Fotografia \d/)).toHaveCount(0);
+});

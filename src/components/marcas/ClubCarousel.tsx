@@ -15,7 +15,7 @@ const INTERVAL_MS = 5000;
  * A rotação pausa com mouse/foco/toque, com a aba oculta ou fora da tela, e nem liga
  * com prefers-reduced-motion ou economia de dados. Clicar numa foto abre a galeria ampliada.
  */
-export function ClubCarousel({ fotos }: { fotos: Slide[] }) {
+export function ClubCarousel({ fotos, label = "Fotos dos eventos e oficinas do VDO CLUB" }: { fotos: Slide[]; label?: string }) {
   const total = fotos.length;
   const track = useRef<HTMLUListElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -113,7 +113,7 @@ export function ClubCarousel({ fotos }: { fotos: Slide[] }) {
       className="ccar"
       role="region"
       aria-roledescription="carrossel"
-      aria-label="Fotos dos eventos e oficinas do VDO CLUB"
+      aria-label={label}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       onFocus={() => setFocus(true)}

@@ -137,7 +137,14 @@ export default async function Page({ params }: Props) {
         </>
       )}
 
-      {m.slug === "vdo-hub" && <Estrutura />}
+      {m.slug === "vdo-hub" && (
+        <>
+          <Estrutura />
+          <Suspense fallback={null}>
+            <ClubExperiencias marca="hub" />
+          </Suspense>
+        </>
+      )}
       {m.slug === "vdo-club" && (
         <Suspense fallback={null}>
           <ClubExperiencias />

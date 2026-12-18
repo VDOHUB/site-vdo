@@ -7,7 +7,7 @@ import { prepareImage } from "@/lib/admin/resize";
 import { clubPath } from "@/lib/admin/upload";
 import { photoUrl } from "@/lib/photo";
 import { createBrowserClient } from "@/lib/supabase/client";
-import type { ClubFoto } from "@/lib/club-fotos";
+import type { ClubFoto, MarcaFotoSlug } from "@/lib/club-fotos";
 
 type Envio = { key: string; nome: string; estado: "enviando" | "ok" | "erro"; erro?: string };
 
@@ -18,7 +18,7 @@ const ACCEPT = "image/jpeg,image/png,image/webp,image/avif";
  * Storage em club/<uuid>.<ext> e registradas por `addClubFoto`), legenda/texto alternativo,
  * ordem (subir/descer), publicar/ocultar e excluir.
  */
-export function ClubFotosManager({ fotos }: { fotos: ClubFoto[] }) {
+export function ClubFotosManager({ fotos, marca = "club" }: { fotos: ClubFoto[]; marca?: MarcaFotoSlug }) {
   const [envios, setEnvios] = useState<Envio[]>([]);
   const [drag, setDrag] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -49,7 +49,7 @@ export function ClubFotosManager({ fotos }: { fotos: ClubFoto[] }) {
         atualizar(key, { estado: "erro", erro: "Falha no envio. Verifique a conexão e tente de novo." });
         continue;
       }
-      const r = await addClubFoto(path);
+      const r = await addClubFoto(path, marca);
       if (!r.ok) {
         await supabase.storage.from("obras").remove([path]);
         atualizar(key, { estado: "erro", erro: r.error ?? "Não foi possível registrar a foto." });
@@ -76,7 +76,7 @@ export function ClubFotosManager({ fotos }: { fotos: ClubFoto[] }) {
     start(async () => {
       setErro(null);
       setOtimista(nova);
-      const r = await reorderClubFotos(nova.map((f) => f.id));
+      const r = await reorderClubFotos(nova.map((f) => f.id), marca);
       if (!r.ok) setErro(r.error ?? "Não foi possível reordenar.");
     });
   }
@@ -122,7 +122,7 @@ export function ClubFotosManager({ fotos }: { fotos: ClubFoto[] }) {
           accept={ACCEPT}
           multiple
           className="sr-only"
-          aria-label="Escolher fotos do CLUB"
+          aria-label={`Escolher fotos do ${marca === "hub" ? "HUB" : "CLUB"}`}
           onChange={(e) => {
             const files = Array.from(e.currentTarget.files ?? []);
             e.currentTarget.value = "";

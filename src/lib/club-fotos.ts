@@ -1,8 +1,12 @@
 import { unstable_rethrow } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 
+export type MarcaFotoSlug = "club" | "hub";
+export const MARCA_FOTO_SLUGS: readonly MarcaFotoSlug[] = ["club", "hub"];
+
 export type ClubFoto = {
   id: string;
+  marca?: MarcaFotoSlug;
   path: string;
   alt: string | null;
   ordem: number;
@@ -11,15 +15,17 @@ export type ClubFoto = {
 };
 
 export const CLUB_ALT_PADRAO = "Foto de oficina do VDO CLUB";
+export const ALT_PADRAO: Record<MarcaFotoSlug, string> = { club: CLUB_ALT_PADRAO, hub: "Foto do espaço do VDO HUB" };
 
-/** Fotos publicadas do CLUB, na ordem do Adm. Sem Supabase (build, testes) ou em erro, devolve vazio. */
-export async function listClubFotos(): Promise<ClubFoto[]> {
+/** Fotos publicadas de uma marca (CLUB ou HUB), na ordem do Adm. Sem Supabase (build, testes) ou em erro, devolve vazio. */
+export async function listClubFotos(marca: MarcaFotoSlug = "club"): Promise<ClubFoto[]> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return [];
   try {
     const supabase = await createServerClient();
     const { data, error } = await supabase
       .from("club_fotos")
-      .select("id, path, alt, ordem, publicado, created_at")
+      .select("id, marca, path, alt, ordem, publicado, created_at")
+      .eq("marca", marca)
       .eq("publicado", true)
       .order("ordem", { ascending: true })
       .order("created_at", { ascending: true });
