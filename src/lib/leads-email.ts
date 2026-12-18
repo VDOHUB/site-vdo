@@ -24,6 +24,14 @@ export function buildLeadEmail(l: EmailLead): { subject: string; html: string; t
   return { subject, html, text };
 }
 
+/** Falha do provedor de e-mail: a mensagem so tem status/corpo do Resend (nunca o conteudo do lead), seguro de logar. */
+export class LeadEmailError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "LeadEmailError";
+  }
+}
+
 /** Envia via API do Resend. Sem chaves configuradas: nao faz nada. Lanca em falha. */
 export async function sendLeadEmail(l: EmailLead): Promise<void> {
   const key = process.env.RESEND_API_KEY;
@@ -39,6 +47,6 @@ export async function sendLeadEmail(l: EmailLead): Promise<void> {
   if (!res.ok) {
     // Corpo do erro do Resend (sem chaves) ajuda a diagnosticar dominio nao verificado, etc.
     const body = await res.text().catch(() => "");
-    throw new Error(`Resend respondeu ${res.status}: ${body.slice(0, 300)}`);
+    throw new LeadEmailError(`Resend respondeu ${res.status}: ${body.slice(0, 300)}`);
   }
 }

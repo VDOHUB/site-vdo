@@ -1,7 +1,7 @@
 "use server";
 
 import { validateLead, type LeadState } from "@/lib/leads";
-import { sendLeadEmail } from "@/lib/leads-email";
+import { LeadEmailError, sendLeadEmail } from "@/lib/leads-email";
 import { createServiceClient } from "@/lib/supabase/service";
 
 const GENERIC_ERROR = "Não foi possível enviar agora. Tente novamente ou fale pelo WhatsApp.";
@@ -45,7 +45,7 @@ export async function submitLead(_prev: LeadState, formData: FormData): Promise<
     id = (data as { id: string }).id;
   } catch (e) {
     // Ex.: variavel de ambiente ausente, rede, DNS.
-    console.error("[leads] excecao ao gravar lead:", e instanceof Error ? e.message : "erro desconhecido");
+    console.error("[leads] excecao ao gravar lead:", e instanceof Error ? e.message : "erro");
     return { status: "error", errors: { form: GENERIC_ERROR }, values };
   }
 
@@ -53,7 +53,8 @@ export async function submitLead(_prev: LeadState, formData: FormData): Promise<
   try {
     await sendLeadEmail({ topico, nome, whatsapp, mensagem });
   } catch (e) {
-    console.error(`[leads] falha ao enviar e-mail do lead ${id}:`, e instanceof Error ? e.message : "erro desconhecido");
+    // So loga a mensagem de erros do provedor (status/corpo do Resend); outros erros, so o tipo.
+    console.error(`[leads] falha ao enviar e-mail do lead ${id}:`, e instanceof LeadEmailError ? e.message : e instanceof Error ? e.name : "erro");
   }
   return { status: "ok" };
 }

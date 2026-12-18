@@ -5,7 +5,10 @@ const createServiceClient = vi.fn();
 const sendLeadEmail = vi.fn();
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/service", () => ({ createServiceClient: () => createServiceClient() }));
-vi.mock("@/lib/leads-email", () => ({ sendLeadEmail: (...a: unknown[]) => sendLeadEmail(...a) }));
+vi.mock("@/lib/leads-email", () => ({
+  sendLeadEmail: (...a: unknown[]) => sendLeadEmail(...a),
+  LeadEmailError: class LeadEmailError extends Error {},
+}));
 
 import { submitLead } from "./actions";
 
@@ -51,7 +54,8 @@ describe("submitLead", () => {
 
   it("lead salvo e e-mail falha: continua sucesso e loga o motivo", async () => {
     single.mockResolvedValue({ data: { id: "9" }, error: null });
-    sendLeadEmail.mockRejectedValue(new Error("Resend respondeu 403: dominio nao verificado"));
+    const { LeadEmailError } = await import("@/lib/leads-email");
+    sendLeadEmail.mockRejectedValue(new LeadEmailError("Resend respondeu 403: dominio nao verificado"));
     expect(await submitLead({ status: "idle" }, fd(valid))).toEqual({ status: "ok" });
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining("lead 9"), expect.stringContaining("403"));
   });
