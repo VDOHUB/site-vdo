@@ -599,3 +599,30 @@ body:has(.home) .site-footer { display: none; }
 .club-thumbs .thumb-actions { flex-wrap: wrap; }
 
 .marca-links-all { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); max-width: 420px; }
+
+/* Videos das marcas */
+.vcar { margin-top: 18px; }
+.vcar-track { list-style: none; margin: 0; padding: 0 0 4px; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.vcar-track::-webkit-scrollbar { display: none; }
+.vcar-slide { scroll-snap-align: start; flex: none; }
+.vcar-frame { position: relative; border-radius: 14px; overflow: hidden; background: #000; }
+.vcar-frame video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.vcar-horizontal .vcar-slide { flex-basis: 88%; }
+.vcar-horizontal .vcar-frame { aspect-ratio: 16 / 9; }
+.vcar-vertical .vcar-slide { flex-basis: 62%; }
+.vcar-vertical .vcar-frame { aspect-ratio: 9 / 16; }
+@media (min-width: 721px) {
+  .vcar-horizontal .vcar-slide { flex-basis: calc((100% - 14px) / 2); }
+  /* vertical: dois por vez, com largura limitada para não ficar gigante */
+  .vcar-vertical .vcar-track { max-width: 640px; }
+  .vcar-vertical .vcar-slide { flex-basis: calc((100% - 14px) / 2); }
+}
+.vcar-title { margin: 10px 2px 0; font-weight: 600; font-size: 15px; }
+.vcar-desc { margin: 2px 2px 0; color: var(--mute); font-size: 14px; }
+.vid-form { display: grid; gap: 10px; border: 1px solid var(--line); border-radius: 14px; padding: 16px; max-width: 640px; }
+.vid-form legend { padding: 0 8px; font-weight: 600; }
+.vid-form label { display: grid; gap: 4px; font-size: 14px; color: var(--mute); }
+.vid-form input[type="text"], .vid-form select { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font-size: 14px; }
+.vid-thumbs { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.thumb-v { aspect-ratio: 9 / 16; max-height: 300px; }
+.thumb-none { position: absolute; inset: 0; display: grid; place-content: center; color: var(--mute); font-size: 13px; }

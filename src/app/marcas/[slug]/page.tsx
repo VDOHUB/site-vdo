@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ComoAtuamos, Diferenciais, Estrutura } from "@/components/marcas/MarcaExtras";
 import { ClubExperiencias } from "@/components/marcas/ClubExperiencias";
+import { MarcaVideos } from "@/components/marcas/MarcaVideos";
 import { MarcaMark } from "@/components/marcas/MarcaMark";
 import { ImoveisAVenda, ObrasEmAndamento, ObrasRealizadas } from "@/components/obras/Portfolio";
 import { ObraGridSkeleton } from "@/components/obras/ObraGridSkeleton";
@@ -102,6 +103,12 @@ export default async function Page({ params }: Props) {
           </ul>
         )}
       </section>
+
+      {(m.slug === "vdo-hub" || m.slug === "vdo-club" || m.slug === "vdo-incorporadora" || m.slug === "viver-de-obra-educacao") && (
+        <Suspense fallback={null}>
+          <MarcaVideos marca={m.slug} />
+        </Suspense>
+      )}
 
       {m.slug === "vdo-construtora" && (
         <>

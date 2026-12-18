@@ -11,6 +11,15 @@ import { requireAdmin } from "@/lib/admin/auth";
 import { isClubPath, isUploadPathFor, validatePhoto } from "@/lib/admin/upload";
 import { MARCA_FOTO_SLUGS, type MarcaFotoSlug } from "@/lib/club-fotos";
 import {
+  VIDEO_LIMITS,
+  getBloco,
+  isPosterPathFor,
+  isVideoPathFor,
+  validateVideoFile,
+  type VideoFormato,
+  type VideoMarca,
+} from "@/lib/videos";
+import {
   buildDestaqueUpdates,
   isUuid,
   parseLeadStatus,
@@ -383,5 +392,152 @@ export async function deleteClubFoto(id: string): Promise<ActionResult> {
   if (error) return fail("Não foi possível remover agora. Tente novamente.");
   await removeClubFiles(supabase, [(foto as { path: string }).path]);
   revalidateClub();
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Videos das marcas (bucket "videos", limite de 50 MB). O arquivo sobe direto do navegador;
+// aqui conferimos caminho, tipo e tamanho no Storage antes de registrar.
+// ---------------------------------------------------------------------------
+
+const VIDEO_BUCKET = "videos";
+const MAX_VIDEOS = 200;
+
+function revalidateVideos(marca?: string) {
+  revalidatePath("/admin/videos");
+  if (marca) revalidatePath(`/marcas/${marca}`);
+}
+
+async function removeVideoFiles(supabase: SupabaseClient, paths: (string | null)[]) {
+  const list = paths.filter((p): p is string => Boolean(p));
+  if (!list.length) return;
+  const { error } = await supabase.storage.from(VIDEO_BUCKET).remove(list);
+  if (error) console.error(`[adm] falha ao apagar ${list.length} arquivo(s) de video`);
+}
+
+async function storageMeta(supabase: SupabaseClient, path: string) {
+  const i = path.lastIndexOf("/");
+  const folder = path.slice(0, i);
+  const name = path.slice(i + 1);
+  const { data: files, error } = await supabase.storage.from(VIDEO_BUCKET).list(folder, { search: name, limit: 10 });
+  const file = files?.find((f) => f.name === name);
+  if (error || !file) return null;
+  const meta = (file.metadata ?? {}) as { mimetype?: string; size?: number };
+  return { type: meta.mimetype ?? "", size: Number(meta.size) };
+}
+
+export type AddVideoInput = {
+  marca: VideoMarca;
+  bloco: string;
+  titulo: string;
+  descricao?: string;
+  formato: VideoFormato;
+  path: string;
+  posterPath?: string | null;
+};
+
+export async function addMarcaVideo(input: AddVideoInput): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  const i = (input ?? {}) as Partial<AddVideoInput>;
+  const bloco = typeof i.bloco === "string" ? getBloco(i.bloco) : undefined;
+  const titulo = typeof i.titulo === "string" ? i.titulo.trim().replace(/\s+/g, " ") : "";
+  const descricao = typeof i.descricao === "string" ? i.descricao.trim() : "";
+  if (!bloco || bloco.marca !== i.marca) return fail("Bloco inválido.");
+  if (i.formato !== "vertical" && i.formato !== "horizontal") return fail("Formato inválido.");
+  if (!bloco.formatos.includes(i.formato)) return fail("Este bloco não aceita esse formato de vídeo.");
+  if (!titulo || titulo.length > VIDEO_LIMITS.titulo) return fail("Informe um título (até 200 caracteres).");
+  if (descricao.length > VIDEO_LIMITS.descricao) return fail("A descrição pode ter no máximo 1000 caracteres.");
+  if (!isVideoPathFor(bloco.marca, i.path)) return fail("Vídeo inválido.");
+  const path = i.path;
+  let poster: string | null = null;
+  if (i.posterPath != null) {
+    if (!isPosterPathFor(bloco.marca, i.posterPath)) return fail("Capa inválida.");
+    poster = i.posterPath;
+  }
+
+  const { data: dup } = await supabase.from("marca_videos").select("id").eq("path", path).maybeSingle();
+  if (dup) return fail("Este vídeo já foi adicionado.");
+
+  const meta = await storageMeta(supabase, path);
+  if (!meta) return fail("O vídeo não chegou ao servidor. Tente enviar de novo.");
+  const check = validateVideoFile(meta);
+  if (!check.ok) {
+    await removeVideoFiles(supabase, [path, poster]);
+    return fail(check.error);
+  }
+  // Capa e opcional: se nao chegou, publica sem ela (o player usa o primeiro quadro).
+  if (poster && !(await storageMeta(supabase, poster))) poster = null;
+
+  const { data: rows } = await supabase.from("marca_videos").select("ordem").eq("marca", bloco.marca).eq("bloco", bloco.bloco);
+  const list = (rows ?? []) as { ordem: number }[];
+  if (list.length >= MAX_VIDEOS) {
+    await removeVideoFiles(supabase, [path, poster]);
+    return fail(`Limite de ${MAX_VIDEOS} vídeos por bloco.`);
+  }
+  const ordem = list.reduce((m, r) => Math.max(m, r.ordem), 0) + 1;
+  const { data: row, error } = await supabase
+    .from("marca_videos")
+    .insert({ marca: bloco.marca, bloco: bloco.bloco, titulo, descricao: descricao || null, formato: i.formato, path, poster_path: poster, ordem, publicado: true })
+    .select("id")
+    .single();
+  if (error || !row) {
+    console.error("[adm] addMarcaVideo falhou", error?.code);
+    return fail(GENERIC);
+  }
+  revalidateVideos(bloco.marca);
+  return { ok: true, id: (row as { id: string }).id };
+}
+
+export async function updateMarcaVideo(id: string, titulo: string, descricao: string): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  if (!isUuid(id) || typeof titulo !== "string" || typeof descricao !== "string") return fail("Dados inválidos.");
+  const t = titulo.trim().replace(/\s+/g, " ");
+  const d = descricao.trim();
+  if (!t || t.length > VIDEO_LIMITS.titulo) return fail("Informe um título (até 200 caracteres).");
+  if (d.length > VIDEO_LIMITS.descricao) return fail("A descrição pode ter no máximo 1000 caracteres.");
+  const { data, error } = await supabase.from("marca_videos").update({ titulo: t, descricao: d || null }).eq("id", id).select("marca").maybeSingle();
+  if (error) return fail(GENERIC);
+  if (!data) return fail("Vídeo não encontrado.");
+  revalidateVideos((data as { marca: string }).marca);
+  return { ok: true, id };
+}
+
+export async function toggleMarcaVideo(id: string, publicado: boolean): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  if (!isUuid(id) || typeof publicado !== "boolean") return fail("Dados inválidos.");
+  const { data, error } = await supabase.from("marca_videos").update({ publicado }).eq("id", id).select("marca").maybeSingle();
+  if (error) return fail(GENERIC);
+  if (!data) return fail("Vídeo não encontrado.");
+  revalidateVideos((data as { marca: string }).marca);
+  return { ok: true, id };
+}
+
+/** `ids` = todos os videos do bloco na nova ordem. */
+export async function reorderMarcaVideos(bloco: string, ids: string[]): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  const b = typeof bloco === "string" ? getBloco(bloco) : undefined;
+  if (!b || !Array.isArray(ids) || ids.length > MAX_VIDEOS || !ids.every(isUuid) || new Set(ids).size !== ids.length) {
+    return fail("Ordem inválida.");
+  }
+  const { data: rows } = await supabase.from("marca_videos").select("id").eq("bloco", b.bloco);
+  const current = new Set(((rows ?? []) as { id: string }[]).map((r) => r.id));
+  if (current.size !== ids.length || !ids.every((id) => current.has(id))) return fail("A lista de vídeos mudou. Recarregue a página.");
+  const results = await Promise.all(ids.map((id, n) => supabase.from("marca_videos").update({ ordem: n + 1 }).eq("id", id).eq("bloco", b.bloco)));
+  if (results.some((r) => r.error)) return fail(GENERIC);
+  revalidateVideos(b.marca);
+  return { ok: true };
+}
+
+/** Apaga o registro e os arquivos (video e capa) do Storage. */
+export async function deleteMarcaVideo(id: string): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  if (!isUuid(id)) return fail("Vídeo inválido.");
+  const { data: v } = await supabase.from("marca_videos").select("marca, path, poster_path").eq("id", id).maybeSingle();
+  if (!v) return fail("Vídeo não encontrado.");
+  const row = v as { marca: string; path: string; poster_path: string | null };
+  const { error } = await supabase.from("marca_videos").delete().eq("id", id);
+  if (error) return fail("Não foi possível excluir agora. Tente novamente.");
+  await removeVideoFiles(supabase, [row.path, row.poster_path]);
+  revalidateVideos(row.marca);
   return { ok: true };
 }

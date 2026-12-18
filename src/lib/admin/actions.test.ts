@@ -42,6 +42,11 @@ const ARGS: Record<string, unknown[]> = {
   toggleClubFoto: [UUID, true],
   reorderClubFotos: [[UUID], "hub"],
   deleteClubFoto: [UUID],
+  addMarcaVideo: [{ marca: "vdo-club", bloco: "muito-alem-do-networking", titulo: "X", formato: "vertical", path: `vdo-club/${UUID}.mp4` }],
+  updateMarcaVideo: [UUID, "Titulo", ""],
+  toggleMarcaVideo: [UUID, true],
+  reorderMarcaVideos: ["muito-alem-do-networking", [UUID]],
+  deleteMarcaVideo: [UUID],
 };
 
 describe("Server Actions do Adm", () => {
