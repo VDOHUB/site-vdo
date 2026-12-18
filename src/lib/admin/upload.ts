@@ -45,6 +45,16 @@ export function uploadPath(obraId: string, uuid: string, type: PhotoType): strin
 
 const CLUB_RE = new RegExp(`^club/${UUID}\\.(jpg|png|webp|avif)$`);
 
+const CURSO_RE = new RegExp(`^cursos/${UUID}\\.(jpg|png|webp|avif)$`);
+
+/** Capa de curso no mesmo bucket: cursos/<uuid>.<ext>. */
+export function cursoCapaPath(uuid: string, type: PhotoType): string {
+  return `cursos/${uuid}.${PHOTO_TYPES[type]}`;
+}
+export function isCursoCapaPath(path: unknown): path is string {
+  return typeof path === "string" && CURSO_RE.test(path);
+}
+
 /** Caminho de foto do CLUB no mesmo bucket: club/<uuid>.<ext>. */
 export function clubPath(uuid: string, type: PhotoType): string {
   return `club/${uuid}.${PHOTO_TYPES[type]}`;

@@ -121,3 +121,17 @@ export function imovelJsonLd(o: {
     ...(img ? { image: img.startsWith("http") ? img : `${siteUrl()}${img}` } : {}),
   };
 }
+
+/** Página de um curso: Course com provedor (Viver de Obra Educação). */
+export function cursoJsonLd(c: { slug: string; nome: string; descricao: string; detalhes: string; capa_path: string | null }): Record<string, unknown> {
+  const img = c.capa_path ? photoUrl(c.capa_path, 1600) : null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: c.nome,
+    description: (c.descricao || c.detalhes || c.nome).slice(0, 300),
+    url: `${siteUrl()}/marcas/viver-de-obra-educacao/cursos/${c.slug}`,
+    provider: { "@type": "Organization", name: "Viver de Obra Educação", url: `${siteUrl()}/marcas/viver-de-obra-educacao` },
+    ...(img ? { image: img.startsWith("http") ? img : `${siteUrl()}${img}` } : {}),
+  };
+}

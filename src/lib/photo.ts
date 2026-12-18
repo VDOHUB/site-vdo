@@ -8,7 +8,7 @@ export function photoUrl(path: string, width: number): string {
     .filter((seg) => seg !== "" && seg !== "." && seg !== "..")
     .join("/");
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if ((path.startsWith("uploads/") || path.startsWith("club/")) && base) {
+  if ((path.startsWith("uploads/") || path.startsWith("club/") || path.startsWith("cursos/")) && base) {
     return `${base}/storage/v1/object/public/obras/${path}`;
   }
   const m = /^(.+)\/(\d+)-\d+\.[a-z0-9]+$/i.exec(path);

@@ -8,7 +8,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireAdmin } from "@/lib/admin/auth";
-import { isClubPath, isUploadPathFor, validatePhoto } from "@/lib/admin/upload";
+import { isClubPath, isCursoCapaPath, isUploadPathFor, validatePhoto } from "@/lib/admin/upload";
+import { CURSO_LIMITS } from "@/lib/cursos-types";
 import { MARCA_FOTO_SLUGS, type MarcaFotoSlug } from "@/lib/club-fotos";
 import {
   VIDEO_LIMITS,
@@ -539,5 +540,153 @@ export async function deleteMarcaVideo(id: string): Promise<ActionResult> {
   if (error) return fail("Não foi possível excluir agora. Tente novamente.");
   await removeVideoFiles(supabase, [row.path, row.poster_path]);
   revalidateVideos(row.marca);
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Cursos da Viver de Obra Educacao. A capa sobe direto do navegador para o Storage
+// (cursos/<uuid>.<ext> no bucket "obras"); aqui conferimos caminho, tipo e tamanho.
+// ---------------------------------------------------------------------------
+
+const MAX_CURSOS = 100;
+
+function revalidateCursos(slug?: string) {
+  revalidatePath("/marcas/viver-de-obra-educacao");
+  revalidatePath("/admin/cursos");
+  if (slug) revalidatePath(`/marcas/viver-de-obra-educacao/cursos/${slug}`);
+}
+
+async function removeCursoCapa(supabase: SupabaseClient, path: string | null) {
+  if (!path || !isCursoCapaPath(path)) return;
+  const { error } = await supabase.storage.from(BUCKET).remove([path]);
+  if (error) console.error("[adm] falha ao apagar capa de curso");
+}
+
+export type SaveCursoInput = {
+  id?: string | null;
+  nome: string;
+  descricao: string;
+  detalhes: string;
+  capaPath: string | null;
+  publicado: boolean;
+};
+
+/** Cria (sem `id`) ou atualiza (com `id`) um curso. O slug nasce do nome e nao muda nas edicoes. */
+export async function saveCurso(input: SaveCursoInput): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  const i = (input ?? {}) as Partial<SaveCursoInput>;
+  const id = typeof i.id === "string" && i.id !== "" ? i.id : null;
+  if (id !== null && !isUuid(id)) return fail("Curso inválido.");
+  const nome = typeof i.nome === "string" ? i.nome.trim().replace(/\s+/g, " ") : "";
+  const descricao = typeof i.descricao === "string" ? i.descricao.trim() : "";
+  const detalhes = typeof i.detalhes === "string" ? i.detalhes.trim() : "";
+  const errors: Record<string, string> = {};
+  if (!nome) errors.nome = "Informe o nome do curso.";
+  else if (nome.length > CURSO_LIMITS.nome) errors.nome = `O nome pode ter no máximo ${CURSO_LIMITS.nome} caracteres.`;
+  if (descricao.length > CURSO_LIMITS.descricao) errors.descricao = `A descrição pode ter no máximo ${CURSO_LIMITS.descricao} caracteres.`;
+  if (detalhes.length > CURSO_LIMITS.detalhes) errors.detalhes = `O texto pode ter no máximo ${CURSO_LIMITS.detalhes} caracteres.`;
+  if (typeof i.publicado !== "boolean") errors.publicado = "Valor inválido.";
+  const capa = i.capaPath ?? null;
+  if (capa !== null && !isCursoCapaPath(capa)) errors.capa = "Capa inválida.";
+  if (Object.keys(errors).length) return { ok: false, errors };
+
+  // Capa nova: confere o arquivo no Storage (tipo e tamanho).
+  let capaAnterior: string | null = null;
+  if (id) {
+    const { data: atual } = await supabase.from("cursos").select("capa_path").eq("id", id).maybeSingle();
+    if (!atual) return fail("Curso não encontrado.");
+    capaAnterior = (atual as { capa_path: string | null }).capa_path;
+  }
+  if (capa && capa !== capaAnterior) {
+    const name = capa.slice("cursos/".length);
+    const { data: files, error: listError } = await supabase.storage.from(BUCKET).list("cursos", { search: name, limit: 10 });
+    const file = files?.find((f) => f.name === name);
+    if (listError || !file) return fail("A capa não chegou ao servidor. Tente enviar de novo.");
+    const meta = (file.metadata ?? {}) as { mimetype?: string; size?: number };
+    const check = validatePhoto({ type: meta.mimetype ?? "", size: Number(meta.size) });
+    if (!check.ok) {
+      await removeCursoCapa(supabase, capa);
+      return fail(check.error);
+    }
+  }
+
+  if (id) {
+    const { data: row, error } = await supabase
+      .from("cursos")
+      .update({ nome, descricao, detalhes, capa_path: capa, publicado: i.publicado })
+      .eq("id", id)
+      .select("slug")
+      .maybeSingle();
+    if (error) {
+      console.error("[adm] saveCurso update falhou", error.code);
+      return fail(GENERIC);
+    }
+    if (!row) return fail("Curso não encontrado.");
+    if (capaAnterior && capaAnterior !== capa) await removeCursoCapa(supabase, capaAnterior);
+    revalidateCursos((row as { slug: string }).slug);
+    return { ok: true, id };
+  }
+
+  const base = slugify(nome);
+  const { data: taken } = await supabase.from("cursos").select("slug, ordem").like("slug", `${base}%`).limit(1000);
+  const { data: all } = await supabase.from("cursos").select("ordem");
+  const list = (all ?? []) as { ordem: number }[];
+  if (list.length >= MAX_CURSOS) return fail(`Limite de ${MAX_CURSOS} cursos.`);
+  const ordem = list.reduce((m, r) => Math.max(m, r.ordem), 0) + 1;
+  let slug = uniqueSlug(base, ((taken ?? []) as { slug: string }[]).map((r) => r.slug));
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { data: row, error } = await supabase
+      .from("cursos")
+      .insert({ slug, nome, descricao, detalhes, capa_path: capa, publicado: i.publicado, ordem })
+      .select("id")
+      .single();
+    if (!error && row) {
+      revalidateCursos(slug);
+      return { ok: true, id: (row as { id: string }).id };
+    }
+    if (error?.code === "23505" && attempt === 0) {
+      slug = uniqueSlug(`${base.slice(0, 70)}-${crypto.randomUUID().slice(0, 6)}`, []);
+      continue;
+    }
+    console.error("[adm] saveCurso insert falhou", error?.code);
+    return fail(GENERIC);
+  }
+  return fail(GENERIC);
+}
+
+export async function toggleCurso(id: string, publicado: boolean): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  if (!isUuid(id) || typeof publicado !== "boolean") return fail("Dados inválidos.");
+  const { data, error } = await supabase.from("cursos").update({ publicado }).eq("id", id).select("slug").maybeSingle();
+  if (error) return fail(GENERIC);
+  if (!data) return fail("Curso não encontrado.");
+  revalidateCursos((data as { slug: string }).slug);
+  return { ok: true, id };
+}
+
+/** `ids` = todos os cursos na nova ordem. */
+export async function reorderCursos(ids: string[]): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  if (!Array.isArray(ids) || ids.length > MAX_CURSOS || !ids.every(isUuid) || new Set(ids).size !== ids.length) return fail("Ordem inválida.");
+  const { data: rows } = await supabase.from("cursos").select("id");
+  const current = new Set(((rows ?? []) as { id: string }[]).map((r) => r.id));
+  if (current.size !== ids.length || !ids.every((id) => current.has(id))) return fail("A lista de cursos mudou. Recarregue a página.");
+  const results = await Promise.all(ids.map((id, n) => supabase.from("cursos").update({ ordem: n + 1 }).eq("id", id)));
+  if (results.some((r) => r.error)) return fail(GENERIC);
+  revalidateCursos();
+  return { ok: true };
+}
+
+/** Apaga o curso e a capa no Storage. */
+export async function deleteCurso(id: string): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  if (!isUuid(id)) return fail("Curso inválido.");
+  const { data: c } = await supabase.from("cursos").select("slug, capa_path").eq("id", id).maybeSingle();
+  if (!c) return fail("Curso não encontrado.");
+  const row = c as { slug: string; capa_path: string | null };
+  const { error } = await supabase.from("cursos").delete().eq("id", id);
+  if (error) return fail("Não foi possível excluir agora. Tente novamente.");
+  await removeCursoCapa(supabase, row.capa_path);
+  revalidateCursos(row.slug);
   return { ok: true };
 }

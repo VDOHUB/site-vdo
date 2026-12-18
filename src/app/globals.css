@@ -626,3 +626,27 @@ body:has(.home) .site-footer { display: none; }
 .vid-thumbs { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .thumb-v { aspect-ratio: 9 / 16; max-height: 300px; }
 .thumb-none { position: absolute; inset: 0; display: grid; place-content: center; color: var(--mute); font-size: 13px; }
+.curso-form textarea { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font-size: 14px; font-family: inherit; resize: vertical; }
+.curso-form .check { display: flex; align-items: center; gap: 8px; }
+.curso-new { border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+.curso-new summary, .curso-edit summary { cursor: pointer; font-weight: 600; }
+.cursos-adm { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.cursos-adm > li { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 10px; }
+.curso-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.curso-thumb { width: 120px; flex: none; }
+.curso-info { flex: 1 1 200px; display: grid; gap: 2px; min-width: 0; }
+.curso-edit { padding-top: 4px; }
+/* Pagina publica de cursos */
+.cursos-grid { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.curso-card { display: grid; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; height: 100%; transition: border-color .2s, transform .2s; }
+.curso-card:hover { border-color: var(--y); transform: translateY(-2px); }
+.curso-card:focus-visible { outline: 3px solid var(--y); outline-offset: 3px; }
+.curso-capa { position: relative; aspect-ratio: 16 / 10; background: #2d2924; }
+.curso-capa img { object-fit: cover; }
+.curso-body { padding: 16px 18px 18px; display: grid; gap: 6px; align-content: start; }
+.curso-body h3 { font-size: 18px; margin: 0; }
+.curso-body p { color: var(--mute); font-size: 15px; margin: 0; }
+.curso-more { color: var(--y); font-weight: 600; font-size: 14px; margin-top: 6px; }
+.curso-hero { position: relative; aspect-ratio: 16 / 7; border-radius: 16px; overflow: hidden; background: #2d2924; margin: 18px 0 8px; }
+.curso-hero img { object-fit: cover; }
+.curso-detalhes { white-space: pre-wrap; overflow-wrap: anywhere; color: #e2ddd1; max-width: 75ch; }

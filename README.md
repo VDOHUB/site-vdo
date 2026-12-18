@@ -73,4 +73,5 @@ node --test scripts/optimize-media.test.mjs   # testes do pipeline (precisa do v
 - `src/components`: interface; `reactbits/` traz componentes do React Bits (veja o README da pasta).
 - `supabase/`: migrações, seed e testes SQL.
 - Adm: **Fotos do CLUB** (`/admin/club`) gerencia as fotos do carrossel de `/marcas/vdo-club` (tabela `club_fotos`, migração `0006`; arquivos no bucket `obras`, prefixo `club/`). Sem fotos publicadas, a seção não aparece.
+- Adm: **Fotos do HUB** (`/admin/hub`, mesma tabela `club_fotos` com coluna `marca`, migração `0008`), **Vídeos** (`/admin/videos`, tabela `marca_videos` e bucket `videos` com limite de 50 MB, migração `0009`) e **Cursos** (`/admin/cursos`, tabela `cursos`, migração `0010`; página `/marcas/viver-de-obra-educacao/cursos/<slug>`). A `0007` dá privilégio explícito de `service_role` (formulário de Contato). Seções sem conteúdo publicado não aparecem.
 - `e2e/`: testes de ponta a ponta.

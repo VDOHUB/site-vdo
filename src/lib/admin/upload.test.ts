@@ -6,6 +6,8 @@ import {
   isUploadPathFor,
   isClubPath,
   clubPath,
+  cursoCapaPath,
+  isCursoCapaPath,
   uploadPath,
   validatePhoto,
 } from "./upload";
@@ -75,6 +77,17 @@ describe("uploadPath / isUploadPathFor", () => {
     expect(isUploadPathFor(obra, `uploads/${obra}/nome.webp`)).toBe(false);
     expect(isUploadPathFor(obra, `dunas-douradas/1-1600.webp`)).toBe(false);
     expect(isUploadPathFor(obra, ` uploads/${obra}/${uuid}.webp`)).toBe(false);
+  });
+});
+
+describe("cursoCapaPath / isCursoCapaPath", () => {
+  const uuid = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+  it("monta e valida cursos/<uuid>.<ext>", () => {
+    expect(cursoCapaPath(uuid, "image/webp")).toBe(`cursos/${uuid}.webp`);
+    expect(isCursoCapaPath(`cursos/${uuid}.png`)).toBe(true);
+    expect(isCursoCapaPath(`cursos/${uuid}.svg`)).toBe(false);
+    expect(isCursoCapaPath(`club/${uuid}.png`)).toBe(false);
+    expect(isCursoCapaPath(`cursos/../x/${uuid}.png`)).toBe(false);
   });
 });
 

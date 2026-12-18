@@ -47,6 +47,10 @@ const ARGS: Record<string, unknown[]> = {
   toggleMarcaVideo: [UUID, true],
   reorderMarcaVideos: ["muito-alem-do-networking", [UUID]],
   deleteMarcaVideo: [UUID],
+  saveCurso: [{ nome: "Curso", descricao: "x", detalhes: "y", capaPath: null, publicado: true }],
+  toggleCurso: [UUID, true],
+  reorderCursos: [[UUID]],
+  deleteCurso: [UUID],
 };
 
 describe("Server Actions do Adm", () => {

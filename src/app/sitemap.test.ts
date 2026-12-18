@@ -3,10 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("next/server", () => ({ connection: async () => {} }));
 const listObras = vi.fn();
 vi.mock("@/lib/obras", () => ({ listObras: (...a: unknown[]) => listObras(...a) }));
+const listCursos = vi.fn();
+vi.mock("@/lib/cursos", () => ({ listCursos: (...a: unknown[]) => listCursos(...a) }));
 
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://viverdeobra.com");
   listObras.mockReset();
+  listCursos.mockReset();
+  listCursos.mockResolvedValue([]);
 });
 
 describe("sitemap", () => {
@@ -47,5 +51,13 @@ describe("sitemap", () => {
     const sitemap = (await import("./sitemap")).default;
     const urls = (await sitemap()).map((e) => e.url);
     expect(urls).toHaveLength(10);
+  });
+
+  it("inclui as páginas dos cursos publicados", async () => {
+    listObras.mockResolvedValue([]);
+    listCursos.mockResolvedValue([{ slug: "leitura-de-projetos", created_at: "2026-02-01T00:00:00Z" }]);
+    const sitemap = (await import("./sitemap")).default;
+    const urls = (await sitemap()).map((e) => e.url);
+    expect(urls).toContain("https://viverdeobra.com/marcas/viver-de-obra-educacao/cursos/leitura-de-projetos");
   });
 });

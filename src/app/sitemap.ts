@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 import { MARCAS } from "@/lib/marcas";
+import { listCursos } from "@/lib/cursos";
 import { listObras } from "@/lib/obras";
 import { siteUrl } from "@/lib/seo";
 
@@ -29,8 +30,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   } catch {
     // Sem banco: só as páginas estáticas.
   }
+  let cursos: Awaited<ReturnType<typeof listCursos>> = [];
+  try {
+    cursos = await listCursos();
+  } catch {
+    // Sem banco: sem cursos no sitemap.
+  }
   return [
     ...pages,
+    ...cursos.map((c) => ({
+      url: `${base}/marcas/viver-de-obra-educacao/cursos/${c.slug}`,
+      lastModified: c.created_at ? new Date(c.created_at) : undefined,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
     ...obras.map((o) => ({
       url: `${base}/${o.status === "a_venda" || o.status === "vendido" ? "imoveis" : "catalogo"}/${o.slug}`,
       lastModified: o.created_at ? new Date(o.created_at) : undefined,

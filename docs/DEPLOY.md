@@ -30,7 +30,21 @@ acesso às contas abaixo. Reserve cerca de 1 hora.
    - **service_role key** (vira `SUPABASE_SERVICE_ROLE_KEY`). Esta é secreta: dá acesso total ao banco.
 6. Guarde também o **Reference ID** do projeto (em Project Settings > General).
 
-> **Atenção, site já publicado (nova migração 0006):** aplique também a migração
+> **Migrações novas, rodar NESTA ORDEM (Supabase > SQL Editor, ou `npx supabase db push`):**
+>
+> 1. `0006_club_fotos.sql` (fotos do carrossel do VDO CLUB; se ainda não rodou).
+> 2. `0007_service_role_grants.sql`: **corrige o formulário de Contato** ("Não foi possível enviar agora"). Dá privilégio explícito de `service_role` nas tabelas (sem ele, o servidor não grava o lead).
+> 3. `0008_marca_fotos.sql`: coluna `marca` em `club_fotos` (fotos do VDO HUB além do CLUB). Mantém as fotos já enviadas do CLUB.
+> 4. `0009_marca_videos.sql`: tabela `marca_videos` e bucket público `videos` (vídeos das páginas HUB, CLUB, Incorporadora e Educação).
+> 5. `0010_cursos.sql`: tabela `cursos` (Viver de Obra Educação).
+>
+> **Vídeos: limite de 50 MB por arquivo** (teto do plano gratuito do Supabase; o bucket `videos` foi criado com esse limite, e também existe um limite global em Storage > Settings). Peça ao cliente clipes curtos exportados com até 50 MB (MP4 recomendado). Para vídeos maiores é preciso plano pago e subir o limite.
+>
+> Testes SQL novos: `club_fotos`, `leads_service_role`, `marca_videos` e `cursos` em `supabase/tests/`.
+>
+> Se o formulário de Contato continuar dando erro depois da 0007, abra o log da Vercel (Functions) e procure `[leads] insert falhou`: ele traz o código e a mensagem exatos do banco; `[leads] excecao ao gravar lead` indica variável de ambiente ausente (`SUPABASE_SERVICE_ROLE_KEY`).
+
+> **Atenção, site já publicado (migração 0006):** aplique também a migração
 > **`0006_club_fotos.sql`** (`npx supabase db push`, ou cole o arquivo no SQL Editor). Ela cria a tabela
 > `club_fotos` das fotos do carrossel do VDO CLUB, gerenciadas em **Adm > Fotos do CLUB** (os arquivos usam
 > o bucket `obras`, prefixo `club/`, sem mudar as regras do Storage). Sem ela, a tela "Fotos do CLUB" do Adm
@@ -43,10 +57,10 @@ acesso às contas abaixo. Reserve cerca de 1 hora.
 > formulário de imóvel do Adm dá erro ao salvar e as páginas de imóvel falham ao carregar os dados novos.
 > Teste SQL: `supabase/tests/imovel_fields.test.sql`.
 
-## 2. Criar as tabelas (migrações 0001 a 0006)
+## 2. Criar as tabelas (migrações 0001 a 0010)
 
 As migrações ficam em `supabase/migrations/` (`0001_init.sql`, `0002_storage.sql`,
-`0003_destaque_ordem.sql`, `0004_leads_server_only.sql`, `0005_imovel_fields.sql`, `0006_club_fotos.sql`). Elas criam as tabelas, as regras de segurança (RLS) e o bucket de fotos.
+`0003_destaque_ordem.sql`, `0004_leads_server_only.sql`, `0005_imovel_fields.sql`, `0006_club_fotos.sql`, `0007_service_role_grants.sql`, `0008_marca_fotos.sql`, `0009_marca_videos.sql`, `0010_cursos.sql`). Elas criam as tabelas, as regras de segurança (RLS) e o bucket de fotos.
 
 No computador do desenvolvedor, dentro da pasta do projeto:
 
@@ -57,7 +71,7 @@ npx supabase@latest db push
 ```
 
 - `link` pede a senha do banco (passo 1.3).
-- `db push` lista as 6 migrações (em um banco que já estava no ar, só a **0006** é nova, além da 0005 se ainda não aplicada) e pede confirmação. Responda `Y`.
+- `db push` lista as 10 migrações (em um banco que já estava no ar, só as ainda não aplicadas são novas: veja a ordem acima) e pede confirmação. Responda `Y`.
 
 **O que NÃO rodar em produção:**
 

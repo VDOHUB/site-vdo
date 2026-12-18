@@ -74,3 +74,14 @@ test("/marcas/vdo-hub sem fotos publicadas não mostra a seção de estrutura ne
   await expect(page.getByRole("heading", { name: "Conheça nossa estrutura." })).toHaveCount(0);
   await expect(page.getByText(/Fotografia \d/)).toHaveCount(0);
 });
+
+test("/marcas/viver-de-obra-educacao sem vídeos nem cursos não mostra essas seções; curso inexistente dá 404", async ({ page }) => {
+  await page.goto("/marcas/viver-de-obra-educacao");
+  await expect(page.getByRole("heading", { level: 1, name: "Viver de Obra Educação" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "A experiência de quem vive a obra" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Cursos", exact: true })).toHaveCount(0);
+  await page.goto("/marcas/viver-de-obra-educacao/cursos/nao-existe");
+  await expect(page.getByRole("heading", { level: 1, name: "404" })).toBeVisible();
+  await page.goto("/marcas/vdo-club/cursos/qualquer");
+  await expect(page.getByRole("heading", { level: 1, name: "404" })).toBeVisible();
+});
